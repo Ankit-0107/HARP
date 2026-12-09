@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { Img } from "@/components/media/Img";
 import { Marquee } from "@/components/ui/Marquee";
 import { PixelButton } from "@/components/ui/PixelButton";
-import { Plus } from "@/components/ui/Icons";
+import { ArrowUpRight, Plus } from "@/components/ui/Icons";
 import { Reveal, RevealMask } from "@/components/ui/Reveal";
 import { SplitText } from "@/components/ui/SplitText";
 import { CountUp } from "@/components/ui/CountUp";
@@ -56,13 +57,25 @@ export function Positions({ c }: { c: C }) {
       <p className="eyebrow mb-4">{c.apply}</p>
       <h2 id="positions-title" className="h-section text-[clamp(2.5rem,4.6vw,4.5rem)]"><SplitText text={c.positionsTitle} by="words" /></h2>
       <p className="mt-5 inline-flex items-center gap-2 rounded-sm bg-surface px-2.5 py-1.5 text-[13px]"><span className="font-mono"><CountUp value={c.positionsCount} /></span> Open Positions</p>
-      <ul className="mt-10 grid grid-cols-2 gap-1 md:grid-cols-3 xl:grid-cols-4">
+      <ul className="mt-10 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
         {c.jobs.map((j, i) => (
           <li key={`${j.title}-${i}`}>
-            <Reveal delay={(i % 4) * 0.06} className="group flex min-h-[170px] flex-col justify-between rounded-sm bg-surface p-4 md:min-h-[190px] md:p-5">
-              <div><h3 className="text-[16px] font-normal leading-[1.15] tracking-[-0.02em]">{j.title}</h3>{(j.meta[0] || j.meta[1]) && <p className="mt-2 font-mono text-[10.5px] uppercase text-mute">{[j.meta[0], j.meta[1]].filter(Boolean).join(" · ")}</p>}</div>
-              <span aria-hidden className="grid size-7 place-items-center self-start rounded-sm bg-black/10 transition-colors duration-500 group-hover:[@media(hover:hover)]:bg-ink group-hover:[@media(hover:hover)]:text-white"><Plus className="size-3" /></span>
-            </Reveal>
+            <Link
+              href={`/contact?topic=careers&item=${encodeURIComponent(j.title)}`}
+              className="group flex min-h-[170px] flex-col justify-between rounded-sm border border-transparent bg-surface p-4 transition-colors duration-300 hover:border-black/20 hover:bg-surface-2 md:min-h-[190px] md:p-5"
+            >
+              <div>
+                <h3 className="text-[16px] font-normal leading-[1.15] tracking-[-0.02em]">{j.title}</h3>
+                {(j.meta[0] || j.meta[1]) && <p className="mt-2 font-mono text-[10.5px] uppercase text-mute">{[j.meta[0], j.meta[1]].filter(Boolean).join(" · ")}</p>}
+              </div>
+              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.04em] text-ink">
+                <span aria-hidden className="grid size-7 place-items-center rounded-sm bg-black/10 transition-colors duration-500 group-hover:bg-ink group-hover:text-white">
+                  <Plus className="size-3 group-hover:hidden" />
+                  <ArrowUpRight className="hidden size-3 group-hover:block" />
+                </span>
+                <span className="opacity-70 transition-opacity group-hover:opacity-100">Apply</span>
+              </span>
+            </Link>
           </li>
         ))}
       </ul>

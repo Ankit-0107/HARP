@@ -8,7 +8,16 @@ export type Source = "reference" | "harp";
 export interface Link { label: string; href: string; external?: boolean }
 
 export interface Stat { value: number | null; decimals?: number; suffix?: string; label: string; tag: string; body: string }
-export interface Slide { title: string; body: string; href?: string; assetId: string; placeholder?: boolean }
+export interface Slide {
+  title: string;
+  body: string;
+  href?: string;
+  ctaLabel?: string;
+  secondaryCta?: Link;
+  eyebrow?: string;
+  assetId: string;
+  placeholder?: boolean;
+}
 export interface Step { title: string; body: string }
 export interface Quote { company: string; quote: string; placeholder?: boolean }
 export interface TimelineItem { year: string; body: string; assetId: string }
@@ -32,7 +41,14 @@ export interface SiteContent {
   seo: Record<"home" | "about" | "capabilities" | "careers" | "contact" | "newsroom" | "privacy" | "notFound", PageMeta>;
   nav: { links: Link[]; socials: Link[]; cta: { heading: string; button: string }; newsletter: { label: string; placeholder: string; button: string; success: string } };
   home: {
-    hero: { lines: [string, string]; meta: { label: string; value: string }[] };
+    hero: {
+      lines: [string, string];
+      headline?: string;
+      summary?: string;
+      primaryCta?: Link;
+      secondaryCta?: Link;
+      meta: { label: string; value: string }[];
+    };
     about: { title: string; columns: { heading: string; body: string }[]; cta: Link };
     slider: Slide[];
     industries: Slide[];

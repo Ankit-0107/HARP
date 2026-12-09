@@ -1,15 +1,19 @@
 "use client";
-import { motion } from "motion/react";
-import { ease } from "@/lib/motion";
+import Link from "next/link";
 import { DotReveal } from "@/components/canvas/DotReveal";
 import { HeroVideo } from "@/components/media/HeroVideo";
-import { RevealMask } from "@/components/ui/Reveal";
+import { PixelButton } from "@/components/ui/PixelButton";
+import { ArrowUpRight } from "@/components/ui/Icons";
+import { Reveal, RevealMask } from "@/components/ui/Reveal";
+import { SplitText } from "@/components/ui/SplitText";
 import type { SiteContent } from "@/content/types";
 
 export function Hero({ c }: { c: SiteContent["home"]["hero"] }) {
+  const headline = c.headline ?? c.lines.join(" ");
+
   return (
     <section
-      className="relative isolate h-svh min-h-[600px] overflow-hidden bg-black text-white md:min-h-[640px]"
+      className="relative isolate flex min-h-svh flex-col justify-between overflow-hidden bg-black pt-24 text-white md:pt-28"
       aria-labelledby="hero-title"
     >
       <HeroVideo
@@ -19,44 +23,61 @@ export function Hero({ c }: { c: SiteContent["home"]["hero"] }) {
       />
       <DotReveal className="-z-10" />
 
-      {/* ── Centred logo ── */}
-      <div className="container-x flex h-full flex-col items-center justify-center pb-28 md:pb-24">
+      {/* Directional contrast scrim: keeps headline, CTAs, and top chrome legible over video */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/45 to-black/50 md:bg-gradient-to-tr md:from-black/85 md:via-black/40 md:to-black/45"
+      />
 
-        {/* Outer glow ring — fades in behind the logo */}
-        <motion.div
-          aria-hidden
-          className="absolute size-[min(70vw,520px)] rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(200,250,0,0.07) 0%, rgba(200,250,0,0.03) 40%, transparent 70%)",
-          }}
-          initial={{ opacity: 0, scale: 0.6 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 2.2, ease, delay: 0.4 }}
-        />
+      {/* Primary Hero Content */}
+      <div className="container-x my-auto flex flex-col justify-end py-10 md:py-14">
+        <div className="max-w-[46rem]">
+          <h1
+            id="hero-title"
+            className="text-balance text-[clamp(2.75rem,6.2vw,5.5rem)] font-medium leading-[0.94] tracking-[-0.055em] text-white"
+          >
+            <SplitText text={headline} by="words" trigger="mount" delay={0.35} stagger={0.045} />
+          </h1>
 
-        {/* Logo image — hidden for now; remove "hidden" class to restore */}
-        <motion.img
-          id="hero-title"
-          src="/assets/harp/harp_logo.png"
-          alt="HARP Robotics"
-          className="hidden relative z-10 w-[min(52vw,320px)] md:w-[min(60vw,750px)] mt-[100px] object-contain drop-shadow-[0_0_60px_rgba(255,255,255,0.12)]"
-          /* entrance */
-          initial={{ opacity: 0, scale: 5.08, filter: "blur(18px)", y: 24 }}
-          animate={{ opacity: 1, scale: 1, filter: "blur(0px)", y: 0 }}
-          transition={{ duration: 1.1, ease, delay: 0.65 }}
-        />
+          {c.summary && (
+            <Reveal delay={0.75} className="mt-5">
+              <p className="max-w-[46ch] text-[16px] leading-[1.45] text-white/80 md:text-[18px]">
+                {c.summary}
+              </p>
+            </Reveal>
+          )}
 
-
+          {(c.primaryCta || c.secondaryCta) && (
+            <Reveal delay={0.95} className="mt-8 flex flex-wrap items-center gap-3.5">
+              {c.primaryCta && (
+                <PixelButton href={c.primaryCta.href} variant="accent">
+                  <span className="inline-flex items-center gap-2">
+                    {c.primaryCta.label}
+                    <ArrowUpRight className="size-4" />
+                  </span>
+                </PixelButton>
+              )}
+              {c.secondaryCta && (
+                <Link
+                  href={c.secondaryCta.href}
+                  className="inline-flex h-12 items-center gap-2 rounded-full border border-white/30 bg-black/40 px-6 text-[15px] font-medium tracking-[-0.01em] text-white backdrop-blur-md transition-colors duration-300 hover:border-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  {c.secondaryCta.label}
+                  <ArrowUpRight className="size-4 opacity-80" />
+                </Link>
+              )}
+            </Reveal>
+          )}
+        </div>
       </div>
 
-      {/* ── Bottom meta strip ── */}
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/70 to-transparent pt-24">
-        <dl className="container-x grid grid-cols-2 gap-x-6 gap-y-5 pb-6 font-[family-name:var(--font-space-mono)] text-[12px] uppercase md:grid-cols-4">
+      {/* Bottom telemetry bar */}
+      <div className="relative z-10 bg-gradient-to-t from-black via-black/80 to-transparent pt-8">
+        <dl className="container-x grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/15 pb-6 pt-5 font-[family-name:var(--font-space-mono)] text-[12px] uppercase md:grid-cols-4">
           {c.meta.map((m) => (
             <div key={m.label} className="md:last:text-right">
-              <dt className="text-white/50">{m.label}</dt>
-              <dd><RevealMask delay={1.7}>{m.value}</RevealMask></dd>
+              <dt className="text-white/55">{m.label}</dt>
+              <dd className="text-white"><RevealMask delay={1.15}>{m.value}</RevealMask></dd>
             </div>
           ))}
         </dl>

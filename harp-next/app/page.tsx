@@ -30,7 +30,13 @@ export default function HomePage() {
       <Stats c={h.stats} />
       <Testimonials items={h.testimonials} />
       <ClientsTicker label={h.clients.label} names={h.clients.names} />
-      <PreFooterCta heading={c.nav.cta.heading} button={c.nav.cta.button} />
+      <PreFooterCta
+        eyebrow="Work With HARP"
+        heading={c.nav.cta.heading}
+        button={c.nav.cta.button}
+        href="/contact?topic=general"
+        secondaryCta={{ label: "Explore Products", href: "/capabilities" }}
+      />
     </>
   );
 }

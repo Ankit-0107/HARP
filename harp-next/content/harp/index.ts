@@ -31,13 +31,45 @@ export const harp: SiteContent = {
   nav: {
     links: slotImages.nav.links,
     socials: ["Instagram", "Facebook", "LinkedIn", "X"].map((label) => ({ label, href: "" })), // [TBD] — no verified profiles
-    cta: { heading: t("closing call to action"), button: "Get in touch" },
+    cta: { heading: "Ready to build with HARP Robotics?", button: "Start a Conversation" },
     newsletter: { label: "Newsletter", placeholder: "Your email", button: "Sign Up", success: "Thanks — you're on the list." },
   },
   home: {
-    hero: { lines: ["HARP", "ROBOTICS"], meta: [{ label: "Made in:", value: "India" }, { label: "Facilities:", value: "Advanced Manufacturing" }, { label: "Deployed:", value: "Industrial Environments" }, { label: "Operating:", value: "Robotics & Automation" }] },
+    hero: {
+      lines: ["HARP", "ROBOTICS"],
+      headline: "Hybrid Robotics Across Air & Ground.",
+      summary: "Autonomous aerial mobility, ground systems, and precision additive manufacturing engineered in India for industrial environments.",
+      primaryCta: { label: "Explore Products", href: "/capabilities" },
+      secondaryCta: { label: "Start a Project", href: "/contact?topic=general" },
+      meta: [{ label: "Made in:", value: "India" }, { label: "Facilities:", value: "Advanced Manufacturing" }, { label: "Deployed:", value: "Industrial Environments" }, { label: "Operating:", value: "Robotics & Automation" }],
+    },
     about: { title: "About Us", columns: [{ heading: "What we are", body: ("HARP Robotics is building the next generation of hybrid robotics, exploring the intersection of aerial mobility, ground movement and intelligent engineering.") }, { heading: "Why it matters", body: ("We believe robotics should move beyond conventional boundaries. By bringing different modes of movement together, we aim to explore new possibilities in how machines interact with and navigate the world.") }], cta: { label: "Learn More", href: "/about" } },
-    slider: n(4).map((i) => ({ title: t(`Slide ${i} title`), body: t(`Slide ${i} description`), href: undefined, assetId: slotImages.home.slider[i - 1]!.assetId, placeholder: true })),
+    slider: [
+      {
+        title: "Products",
+        body: "Next-generation hybrid robotics systems bridging aerial mobility, autonomous ground movement, and industrial precision.",
+        href: "/capabilities",
+        ctaLabel: "Explore Products",
+        secondaryCta: { label: "Request Specs", href: "/contact?topic=products" },
+        assetId: "news-products",
+      },
+      {
+        title: "Workshops",
+        body: "Hands-on technical programs in robotics engineering, hybrid locomotion, and rapid fabrication for teams and institutions.",
+        href: "/newsroom/filters/completed",
+        ctaLabel: "Explore Workshops",
+        secondaryCta: { label: "Register Interest", href: "/contact?topic=workshop" },
+        assetId: "news-workshops",
+      },
+      {
+        title: "3D Printing",
+        body: "Industrial-grade rapid prototyping and custom additive manufacturing tailored for functional aerospace and robotics hardware.",
+        href: "/contact?topic=3d-printing",
+        ctaLabel: "Enquire 3D Printing",
+        secondaryCta: { label: "View Products", href: "/capabilities" },
+        assetId: "news-3d-printing",
+      },
+    ],
     industries: n(5).map((i) => ({ title: t(`Industry ${i}`), body: t(`Industry ${i} description`), assetId: slotImages.home.industries[i - 1]!.assetId, placeholder: true })),
     process: { label: "Process steps", steps: n(5).map((i) => ({ title: t(`Step ${i}`), body: t(`Step ${i} description`) })) },
     stats: { eyebrow: "stats", title: "By the Numbers", items: ["RELIABILITY", "THROUGHPUT", "SCALE", "REACH"].map((tag) => ({ value: null, label: t(`${tag.toLowerCase()} metric label`), tag, body: t(`${tag.toLowerCase()} explanation (requires verified figure)`) })) },

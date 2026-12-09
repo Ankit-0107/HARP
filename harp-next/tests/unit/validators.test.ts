@@ -13,6 +13,10 @@ describe("contactSchema", () => {
   });
   it("rejects a filled honeypot", () => { expect(contactSchema.safeParse({ ...good, website: "x" }).success).toBe(false); });
   it("caps message length", () => { expect(contactSchema.safeParse({ ...good, message: "x".repeat(4001) }).success).toBe(false); });
+  it("accepts optional topic and rejects overly long topics", () => {
+    expect(contactSchema.parse({ ...good, topic: "3D Printing" }).topic).toBe("3D Printing");
+    expect(contactSchema.safeParse({ ...good, topic: "t".repeat(121) }).success).toBe(false);
+  });
 });
 describe("newsletterSchema", () => {
   it("accepts a valid email", () => expect(newsletterSchema.safeParse({ email: "a@b.co" }).success).toBe(true));

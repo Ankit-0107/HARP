@@ -15,7 +15,12 @@ export default function CareersPage() {
       <Values c={k} />
       <GalleryTicker line={k.teamLine} />
       <Positions c={k} />
-      <PreFooterCta heading={c.nav.cta.heading} button={c.nav.cta.button} />
+      <PreFooterCta
+        eyebrow="Join the Team"
+        heading={c.nav.cta.heading}
+        button="Send Application"
+        href="/contact?topic=careers"
+      />
     </>
   );
 }

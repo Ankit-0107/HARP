@@ -22,6 +22,15 @@ describe("POST /api/contact", () => {
     const arg = send.mock.calls[0]![0]; expect(arg.to).toBe("owner@example.com"); expect(arg.replyTo).toBe("ada@example.com");
     expect(arg.html).not.toContain("<script>"); expect(arg.html).toContain("&lt;script&gt;");
   });
+  it("includes escaped topic context when provided", async () => {
+    send.mockResolvedValue({ data: { id: "2" }, error: null });
+    const res = await contact(req("/api/contact", { ...body, topic: "Workshops <img src=x>" }));
+    expect(res.status).toBe(200);
+    const arg = send.mock.calls[0]![0];
+    expect(arg.subject).toContain("[Workshops");
+    expect(arg.html).not.toContain("<img");
+    expect(arg.html).toContain("&lt;img");
+  });
   it("maps a Resend error to 502 without leaking details", async () => {
     send.mockResolvedValue({ data: null, error: { name: "validation_error", message: "secret detail" } });
     const res = await contact(req("/api/contact", body)); expect(res.status).toBe(502); expect(await res.text()).not.toContain("secret detail");

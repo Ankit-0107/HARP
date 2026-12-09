@@ -5,6 +5,8 @@ import { getContent } from "@/lib/content";
 import { PreFooterCta } from "@/components/layout/PreFooterCta";
 import { GridDrift } from "@/components/canvas/GridDrift";
 import { ParallaxImage } from "@/components/ui/ParallaxImage";
+import { PixelButton } from "@/components/ui/PixelButton";
+import { HexBadge } from "@/components/sections/capabilities/HexProductCard";
 import { DrawLine, Reveal } from "@/components/ui/Reveal";
 import { SplitText } from "@/components/ui/SplitText";
 import { FramedPanel } from "@/components/ui/FramedPanel";
@@ -45,10 +47,24 @@ export default async function CapabilityPage({ params }: { params: Promise<Param
               No description, services or technical claims have been written or verified for this page yet. The layout below shows where each block will appear once
               {c.source === "harp" ? " HARP supplies and approves the content." : " content is supplied (the original export did not include this page)."}
             </p>
-            <div className="mt-10 grid gap-2 md:grid-cols-3">
-              {["Overview", "Services (up to 6)", "Systems (up to 4)"].map((b) => (
-                <div key={b} className="tbd rounded-sm border border-dashed border-black/25 p-5"><p className="font-mono text-[11px] uppercase">[TBD]</p><p className="mt-6 text-[15px]">{b}</p></div>
+            <div className="mt-10 grid gap-3 md:grid-cols-3">
+              {["Overview", "Services (up to 6)", "Systems (up to 4)"].map((b, idx) => (
+                <div key={b} className="tbd flex flex-col justify-between rounded-sm border border-dashed border-black/25 p-5">
+                  <div className="flex items-center justify-between">
+                    <HexBadge label={`0${idx + 1}`} className="text-ink" />
+                    <p className="font-mono text-[11px] uppercase">[TBD]</p>
+                  </div>
+                  <p className="mt-6 text-[15px] font-medium">{b}</p>
+                </div>
               ))}
+            </div>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <PixelButton href={`/contact?topic=products&item=${encodeURIComponent(d.title)}`} variant="dark">
+                Enquire About This Product
+              </PixelButton>
+              <Link href="/capabilities" className="font-mono text-[11px] uppercase underline underline-offset-4 hover:opacity-65">
+                Back to all products
+              </Link>
             </div>
           </FramedPanel>
         </section>
@@ -86,11 +102,32 @@ export default async function CapabilityPage({ params }: { params: Promise<Param
 
       <nav aria-label="Other products" className="container-x py-10">
         <p className="eyebrow mb-4">More products</p>
-        <ul className="grid gap-1 md:grid-cols-3">
-          {others.map((o) => (<li key={o.slug}><Link href={`/capabilities/${o.slug}`} className="group flex items-center justify-between rounded-sm bg-surface p-5 hover:bg-surface-2"><span><span className="block font-mono text-[11px] text-mute">{o.tag && o.tag !== "TBD" ? `${o.index} — ${o.tag}` : o.index}</span><span className="mt-2 block text-[17px] font-medium tracking-[-0.02em]">{o.title}</span></span><ArrowRight className="size-5 transition-transform duration-500 ease-expo group-hover:translate-x-1" /></Link></li>))}
+        <ul className="grid gap-3 md:grid-cols-3">
+          {others.map((o) => (
+            <li key={o.slug}>
+              <Link
+                href={`/capabilities/${o.slug}`}
+                className="group flex items-center justify-between rounded-sm border border-black/10 bg-surface p-5 transition-colors hover:border-black hover:bg-surface-2"
+              >
+                <span className="flex items-center gap-4">
+                  <HexBadge label={o.index} className="text-ink transition-colors group-hover:text-black" />
+                  <span>
+                    {o.tag && o.tag !== "TBD" && <span className="block font-mono text-[11px] text-mute">{o.tag}</span>}
+                    <span className="block text-[17px] font-medium tracking-[-0.02em]">{o.title}</span>
+                  </span>
+                </span>
+                <ArrowRight className="size-5 shrink-0 transition-transform duration-500 ease-expo group-hover:translate-x-1" />
+              </Link>
+            </li>
+          ))}
         </ul>
       </nav>
-      <PreFooterCta heading={c.nav.cta.heading} button={c.nav.cta.button} />
+      <PreFooterCta
+        eyebrow="Products & Automation"
+        heading={`Interested in deploying ${d.title}?`}
+        button="Request Consultation"
+        href={`/contact?topic=products&item=${encodeURIComponent(d.title)}`}
+      />
     </>
   );
 }

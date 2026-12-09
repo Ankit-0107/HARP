@@ -9,7 +9,8 @@ import { NewsCard } from "@/components/news/NewsCard";
 import { PreFooterCta } from "@/components/layout/PreFooterCta";
 import { ArticleBody } from "@/components/sections/newsroom/ArticleBody";
 import { FramedPanel } from "@/components/ui/FramedPanel";
-import { ArrowDown, ArrowLeft } from "@/components/ui/Icons";
+import { PixelButton } from "@/components/ui/PixelButton";
+import { ArrowDown, ArrowLeft, ArrowUpRight } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { SplitText } from "@/components/ui/SplitText";
 
@@ -33,6 +34,11 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
   const related = (await getEntries()).filter((x) => x.slug !== slug).slice(0, 3);
   const jsonLd = published && c.source === "harp" ? { "@context": "https://schema.org", "@type": "Article", headline: e.title, datePublished: e.date ?? undefined, author: e.author ? { "@type": "Person", name: e.author } : undefined, publisher: { "@type": "Organization", name: c.brand.name } } : null;
 
+  const isCompleted = e.category === "Completed";
+  const ctaTopic = isCompleted ? "custom-workshop" : "workshop";
+  const ctaLabel = isCompleted ? "Request Similar Workshop" : "Register for Workshop";
+  const registerHref = `/contact?topic=${ctaTopic}&item=${encodeURIComponent(e.title)}`;
+
   return (
     <article>
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />}
@@ -43,7 +49,7 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
       </header>
       <div className="container-x pb-8"><div className="relative aspect-[16/8] overflow-hidden rounded-sm bg-surface-2"><Img assetId={e.heroAssetId} alt="" sizes="100vw" priority /></div></div>
 
-      <div className="container-x grid gap-10 py-10 md:grid-cols-[minmax(220px,1fr)_2.2fr] md:gap-16 md:py-16">
+      <div className="container-x grid gap-10 py-10 md:grid-cols-[minmax(240px,1fr)_2.2fr] md:gap-16 md:py-16">
         <aside className="md:sticky md:top-24 md:self-start">
           <dl className="space-y-6 text-[14px]">
             <div className="flex items-center gap-3">
@@ -52,7 +58,26 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
             </div>
             <div><dt className="font-mono text-[11px] uppercase text-mute">Published</dt><dd>{formatDate(e.date)}</dd></div>
           </dl>
-          <p className="mt-10 hidden items-center gap-2 font-mono text-[11px] uppercase text-mute md:flex">Scroll <ArrowDown className="size-3" /></p>
+
+          {/* Sticky workshop conversion panel */}
+          <div className="mt-8 rounded-sm border border-black/10 bg-surface p-5">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-soft">Status · {e.category}</p>
+            <p className="mt-2 text-[14px] leading-[1.4] text-ink">
+              {isCompleted
+                ? "Want this curriculum tailored for your team or campus?"
+                : "Reserve seats or enquire about syllabus & schedule."}
+            </p>
+            <div className="mt-4 flex flex-col gap-2">
+              <PixelButton href={registerHref} variant="dark" className="w-full px-4 text-[13px]">
+                <span className="inline-flex items-center gap-1.5">
+                  {ctaLabel}
+                  <ArrowUpRight className="size-3.5" />
+                </span>
+              </PixelButton>
+            </div>
+          </div>
+
+          <p className="mt-8 hidden items-center gap-2 font-mono text-[11px] uppercase text-mute md:flex">Scroll <ArrowDown className="size-3" /></p>
         </aside>
         <div>
           {published && a.body ? (
@@ -68,14 +93,35 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
               <p className="tbd mt-8 inline-block px-2 py-1 font-mono text-[11px] uppercase">[TBD] article body</p>
             </FramedPanel>
           )}
+
+          {/* Post-body inline registration banner */}
+          <div className="mt-10 flex flex-col justify-between gap-6 rounded-sm bg-black p-6 text-white sm:flex-row sm:items-center md:p-8">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">Workshop Action</p>
+              <p className="mt-1.5 text-[18px] font-light tracking-[-0.02em]">
+                {isCompleted ? `Request "${e.title}" for your group` : `Join "${e.title}"`}
+              </p>
+            </div>
+            <PixelButton href={registerHref} variant="accent" className="shrink-0">
+              <span className="inline-flex items-center gap-2">
+                {ctaLabel}
+                <ArrowUpRight className="size-4" />
+              </span>
+            </PixelButton>
+          </div>
         </div>
       </div>
 
       <section className="container-x py-12 md:py-20" aria-labelledby="more-news">
         <h2 id="more-news" className="eyebrow mb-8">More from workshops</h2>
-        <ul className="grid gap-x-5 gap-y-10 md:grid-cols-3">{related.map((r) => <li key={r.slug}><NewsCard entry={r} /></li>)}</ul>
+        <ul className="grid gap-x-5 gap-y-10 md:grid-cols-3">{related.map((r) => <li key={r.slug} className="h-full"><NewsCard entry={r} /></li>)}</ul>
       </section>
-      <PreFooterCta heading={c.nav.cta.heading} button={c.nav.cta.button} />
+      <PreFooterCta
+        eyebrow="Workshops & Training"
+        heading="Want curriculum details or upcoming dates?"
+        button="Register or Enquire"
+        href={registerHref}
+      />
     </article>
   );
 }

@@ -2,7 +2,7 @@
 from playwright.sync_api import sync_playwright
 import re
 base="http://localhost:3100"
-routes=['/','/about','/capabilities','/capabilities/precision-machining','/capabilities/robotic-assembly','/capabilities/automated-inspection','/capabilities/system-integration','/careers','/contact','/newsroom/filters/all','/newsroom/filters/article','/newsroom/filters/case-study','/newsroom/automation-should-fit-your-line','/newsroom/axlon-two-platforms-one-line','/newsroom/aerix-every-part-inspection','/newsroom/cargon-automated-floor-peak','/newsroom/voltan-robotic-field-inspection','/newsroom/why-we-build-our-own-lines','/newsroom/reshoring-only-works-if-you-automate','/newsroom/repeatable-to-the-millimeter','/privacy']
+routes=['/','/about','/capabilities','/capabilities/precision-machining','/capabilities/robotic-assembly','/capabilities/automated-inspection','/capabilities/system-integration','/careers','/contact','/newsroom/filters/completed','/newsroom/filters/ongoing','/newsroom/filters/upcoming','/newsroom/automation-should-fit-your-line','/newsroom/axlon-two-platforms-one-line','/newsroom/aerix-every-part-inspection','/newsroom/cargon-automated-floor-peak','/newsroom/voltan-robotic-field-inspection','/newsroom/why-we-build-our-own-lines','/newsroom/reshoring-only-works-if-you-automate','/newsroom/repeatable-to-the-millimeter','/privacy']
 LEAK=['Precept','precept','Daniel Hartley','Mara Lindqvist','Sarah Collins','David Reyes','Axlon','Aerix','Cargon','Voltan','99.6','3.2x','40M+','Bush Terminal','Brooklyn','BUILD','Robotics-Driven','Flowit','polar.sh','Lorem','We collect personal data']
 bad=0
 with sync_playwright() as p:

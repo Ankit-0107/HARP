@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import { Img } from "@/components/media/Img";
@@ -37,7 +38,9 @@ export default function ContactPage() {
           </div>
           <div className="rounded-sm bg-surface p-6 md:p-10">
             <h2 className="mb-6 text-[clamp(1.5rem,2.4vw,2rem)] font-light tracking-[-0.04em]">{k.form.title}</h2>
-            <ContactForm labels={k.form} />
+            <Suspense fallback={<div className="h-96 animate-pulse rounded-sm bg-surface-2" />}>
+              <ContactForm labels={k.form} />
+            </Suspense>
           </div>
         </div>
       </section>

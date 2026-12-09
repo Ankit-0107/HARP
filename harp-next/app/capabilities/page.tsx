@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 import { PreFooterCta } from "@/components/layout/PreFooterCta";
 import { Reveal } from "@/components/ui/Reveal";
 import { SplitText } from "@/components/ui/SplitText";
-import { CapabilityRow } from "@/components/sections/capabilities/CapabilityRow";
+import { HexProductShowcase } from "@/components/sections/capabilities/HexProductShowcase";
 // IndustriesIndex hidden for now; backup preserved in components/archive/IndustriesIndex.tsx
 // import { IndustriesIndex } from "@/components/sections/capabilities/IndustriesIndex";
 
@@ -14,20 +14,26 @@ export default function CapabilitiesPage() {
   const k = c.capabilities;
   return (
     <>
-      <section className="container-x flex min-h-[70svh] flex-col justify-between pb-10 pt-28">
+      <section className={`container-x flex flex-col justify-between pb-10 ${k.intro ? "min-h-[58svh] pt-28" : "pt-28 md:pt-36"}`}>
         {k.intro ? (
           <Reveal delay={0.2} className="md:ml-auto"><p className="max-w-[40ch] text-[17px] font-medium leading-[1.3]">{k.intro}</p></Reveal>
-        ) : <div />}
+        ) : null}
         <div>
           {k.eyebrow ? <p className="eyebrow mb-4">{k.eyebrow}</p> : null}
           <h1 className="h-display text-[clamp(3rem,9vw,9rem)] font-light"><SplitText text={k.title} trigger="mount" delay={0.2} stagger={0.035} /></h1>
         </div>
       </section>
-      <section aria-label="Products" className="grid gap-1">{k.items.map((it) => <CapabilityRow key={it.index} item={it} />)}</section>
+      <HexProductShowcase items={k.items} />
       {/* IndustriesIndex hidden for now:
       <IndustriesIndex c={k.industries} />
       */}
-      <PreFooterCta heading={c.nav.cta.heading} button={c.nav.cta.button} />
+      <PreFooterCta
+        eyebrow="Custom Engineering"
+        heading="Need a custom robotics or additive manufacturing setup?"
+        button="Request Product Consultation"
+        href="/contact?topic=products"
+        secondaryCta={{ label: "Enquire 3D Printing", href: "/contact?topic=3d-printing" }}
+      />
     </>
   );
 }

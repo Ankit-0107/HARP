@@ -9,7 +9,7 @@ interface Props {
   href?: string;
   type?: "button" | "submit";
   disabled?: boolean;
-  variant?: "dark" | "light";
+  variant?: "dark" | "light" | "accent";
   className?: string;
   onClick?: () => void;
   "aria-label"?: string;
@@ -50,8 +50,10 @@ export function PixelButton({ children, href, type = "button", disabled, variant
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
   const cls = cn(
-    "group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-full px-7 text-[15px] font-medium tracking-[-0.01em] transition-[background,color,transform] duration-[550ms] ease-expo",
-    variant === "dark" ? "bg-ink text-white hover:[@media(hover:hover)]:bg-graphite" : "bg-white text-black",
+    "group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-full px-7 text-[15px] font-medium tracking-[-0.01em] transition-[background-color,color,transform,scale,opacity] duration-[140ms] ease-expo active:scale-[0.97] disabled:active:scale-100 motion-reduce:active:scale-100 motion-reduce:active:opacity-80 motion-reduce:duration-[120ms]",
+    variant === "dark" && "bg-ink text-white [@media(hover:hover)]:hover:bg-graphite",
+    variant === "light" && "bg-white text-black [@media(hover:hover)]:hover:bg-surface",
+    variant === "accent" && "bg-accent text-ink [@media(hover:hover)]:hover:bg-white",
     "disabled:opacity-50", className,
   );
   const inner = (

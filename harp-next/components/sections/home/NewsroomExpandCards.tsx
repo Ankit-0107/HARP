@@ -63,7 +63,8 @@ function CardImage({ entry, sizes }: { entry: NewsEntry; sizes: string }) {
   return <AssetPlaceholder assetId={entry.heroAssetId} alt={entry.title} tone="dark" mode={mode} />;
 }
 
-const CARD_LINKS = ["/capabilities", "/newsroom", "/404"];
+const CARD_LINKS = ["/capabilities", "/newsroom/filters/completed", "/contact?topic=3d-printing"];
+const CARD_CTAS = ["Explore Products", "Browse Workshops", "Enquire 3D Printing"];
 
 /** Circular + / × indicator icon */
 function IndicatorIcon({ isActive }: { isActive: boolean }) {
@@ -91,6 +92,7 @@ function ExpandCard({
   isActive,
   onActivate,
   href,
+  ctaLabel = "Read More",
 }: {
   entry: NewsEntry;
   index: number;
@@ -98,6 +100,7 @@ function ExpandCard({
   onActivate: () => void;
   categoryLabel?: string;
   href: string;
+  ctaLabel?: string;
 }) {
   const num = String(index + 1).padStart(2, "0");
 
@@ -167,10 +170,10 @@ function ExpandCard({
               >
                 <Link
                   href={href}
-                  className="group/btn inline-flex min-h-[45px] items-center gap-2 rounded-full bg-white px-[18px] py-[11px] font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-black transition-colors hover:bg-white/90"
+                  className="group/btn inline-flex min-h-[45px] items-center gap-2 rounded-full bg-white px-[18px] py-[11px] font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-black transition-colors hover:bg-accent"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  Read More
+                  {ctaLabel}
                   <span className="transition-transform duration-200 group-hover/btn:translate-x-[3px] group-hover/btn:-translate-y-[3px]">
                     <ArrowUpRight />
                   </span>
@@ -191,6 +194,7 @@ function MobileCard({
   isActive,
   onActivate,
   href,
+  ctaLabel = "Read More",
 }: {
   entry: NewsEntry;
   index: number;
@@ -198,6 +202,7 @@ function MobileCard({
   onActivate: () => void;
   categoryLabel?: string;
   href: string;
+  ctaLabel?: string;
 }) {
   const num = String(index + 1).padStart(2, "0");
 
@@ -252,10 +257,10 @@ function MobileCard({
               >
                 <Link
                   href={href}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-black"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-4 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-black transition-colors hover:bg-accent"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  Read More <ArrowUpRight />
+                  {ctaLabel} <ArrowUpRight />
                 </Link>
               </motion.div>
             )}
@@ -301,7 +306,8 @@ export function NewsroomExpandCards({
             isActive={i === activeIndex}
             onActivate={() => activate(i)}
             categoryLabel={e.category.toUpperCase()}
-            href={CARD_LINKS[i] ?? "/404"}
+            href={CARD_LINKS[i] ?? "/contact"}
+            ctaLabel={CARD_CTAS[i] ?? "Read More"}
           />
         ))}
       </div>
@@ -316,7 +322,8 @@ export function NewsroomExpandCards({
             isActive={i === activeIndex}
             onActivate={() => activate(i)}
             categoryLabel={e.category.toUpperCase()}
-            href={CARD_LINKS[i] ?? "/404"}
+            href={CARD_LINKS[i] ?? "/contact"}
+            ctaLabel={CARD_CTAS[i] ?? "Read More"}
           />
         ))}
       </div>
