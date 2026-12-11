@@ -8,7 +8,8 @@ import { cn } from "@/lib/cn";
 import { ease } from "@/lib/motion";
 
 /** Pointy-top regular hexagon clip contour matching SVG viewBox="0 0 200 230" with 3-unit margin */
-const HEX_CLIP = "polygon(50% 1.3%, 98.5% 25.65%, 98.5% 74.35%, 50% 98.7%, 1.5% 74.35%, 1.5% 25.65%)";
+export const HEX_CLIP = "polygon(50% 1.3%, 98.5% 25.65%, 98.5% 74.35%, 50% 98.7%, 1.5% 74.35%, 1.5% 25.65%)";
+export const HEX_POLYGON_POINTS = "100,3 197,59 197,171 100,227 3,171 3,59";
 
 export function HexBadge({ label, className }: { label: string; className?: string }) {
   return (

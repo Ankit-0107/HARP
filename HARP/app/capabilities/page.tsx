@@ -14,7 +14,7 @@ export default function CapabilitiesPage() {
   const k = c.capabilities;
   return (
     <>
-      <section className={`container-x flex flex-col justify-between pb-10 ${k.intro ? "min-h-[58svh] pt-28" : "pt-28 md:pt-36"}`}>
+      <section className={`container-x flex flex-col justify-between pb-6 md:pb-8 ${k.intro ? "min-h-[42svh] pt-24 md:pt-28" : "pt-24 md:pt-28"}`}>
         {k.intro ? (
           <Reveal delay={0.2} className="md:ml-auto"><p className="max-w-[40ch] text-[17px] font-medium leading-[1.3]">{k.intro}</p></Reveal>
         ) : null}
