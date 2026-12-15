@@ -43,15 +43,47 @@ describe("Content Separation & Parity", () => {
     expect(harpSlugs).toEqual(refSlugs);
   });
 
-  it("HARP placeholders are properly marked and no numbers invented", () => {
-    for (const stat of harp.home.stats.items) {
-      expect(stat.value).toBeNull();
-    }
+  it("HARP verified homepage stats/tags and remaining placeholders are properly marked", () => {
+    expect(harp.home.stats.items.map((s) => [s.tag, s.value])).toEqual([
+      ["MODELS", 4],
+      ["MODES", 3],
+      ["PAYLOAD", 3.5],
+      ["PATENT", 1],
+    ]);
+    expect(harp.home.hero.meta).toEqual([
+      { label: "Made in:", value: "India" },
+      { label: "Built for:", value: "Surveillance & Defence" },
+      { label: "Designed and built:", value: "In-house" },
+      { label: "Operating:", value: "Air, ground & water" },
+    ]);
+    expect(harp.home.slider[0]?.src).toBe("/assets/harp/homepage/proudct.png");
+    expect(harp.home.slider[2]?.videoSrc).toBe("/assets/harp/homepage/Card-03_3D-Printing.mp4");
     expect(harp.careers.positionsCount).toBeNull();
     expect(harp.privacy.status).toBe("placeholder");
     for (const loc of harp.about.locations.locations) {
       expect(loc.email).toBe("");
     }
+  });
+
+  it("HARP Product 1 (BiMorph BM-30T) is published with verified specs and assets", () => {
+    const p1 = harp.capabilities.items[0]!;
+    const d1 = harp.capabilityDetails[p1.slug!]!;
+    expect(p1.title).toBe("BiMorph BM-30T");
+    expect(p1.tag).toBe("Air and ground");
+    expect(p1.src).toBe("/assets/harp/products/BM-30T_photo_low-angle.jpg");
+    expect(d1.status).toBe("published");
+    expect(d1.services).toHaveLength(6);
+    expect(d1.specs?.map((s) => [s.label, s.value])).toEqual([
+      ["Weight", "4.8 kg"],
+      ["Payload", "2 kg"],
+      ["Motor", "3115, 900 KV"],
+      ["Battery", "6S, 5200 mAh"],
+      ["Signature feature", "Thicker tyres with rubberised grip"],
+    ]);
+    expect(d1.applications).toHaveLength(4);
+    expect(d1.sequence?.title).toBe("One robot, two modes");
+    expect(d1.sequence?.steps).toHaveLength(4);
+    expect(d1.gallery).toHaveLength(4);
   });
 });
 

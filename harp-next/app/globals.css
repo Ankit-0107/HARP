@@ -62,3 +62,34 @@ html.lenis, html.lenis body { height: auto; }
 
 @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .progress-fill { animation: none !important; transform: scaleX(1); } }
+
+/* Vertical Product Gallery (cmsverticalgallery Framer physics & pointer cues) */
+.vg-stage { cursor: default; }
+.vg-stage .vg-card-hit { cursor: grab; }
+.vg-stage[data-drag="1"],
+.vg-stage[data-drag="1"] .vg-card-hit { cursor: grabbing; }
+.vg-stage .vg-shell { transition: opacity .45s ease, transform .7s cubic-bezier(.16,.84,.24,1); }
+@media (hover: hover) and (pointer: fine) {
+  .vg-stage .vg-shell { cursor: none; }
+  .vg-stage[data-drag="1"] .vg-shell { cursor: grabbing; }
+  .vg-stage:not([data-drag="1"]) .vg-shell:hover { transform: scale(1.02); }
+  .vg-stage[data-hover="1"]:not([data-drag="1"]) .vg-shell:not(:hover) { opacity: 0.7; }
+}
+.vg-stage .vg-row { cursor: pointer; background: none; border: 0; padding: 0; margin: 0; transition: opacity .45s ease; }
+.vg-stage .vg-nudge { transition: transform .8s cubic-bezier(.22,.61,.36,1); }
+.vg-stage .vg-row [data-part="rest"] { transition: color .6s ease; }
+.vg-stage .vg-row:hover .vg-nudge,
+.vg-stage .vg-row:focus-visible .vg-nudge { transform: translateX(3px); }
+.vg-stage .vg-row:hover [data-part="rest"],
+.vg-stage .vg-row:focus-visible [data-part="rest"] { color: color-mix(in srgb, #000 65%, transparent); }
+.vg-stage .vg-row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 4px; }
+.vg-stage .vg-bubble { transition: transform .16s cubic-bezier(.2,.7,.3,1); }
+.vg-stage .vg-pill { opacity: 0; transform: translate(-50%, -50%) scale(.6); transition: opacity .25s ease, transform .35s cubic-bezier(.16,.84,.24,1); }
+.vg-stage .vg-bubble[data-on="1"] .vg-pill { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .vg-stage .vg-shell,
+  .vg-stage .vg-row,
+  .vg-stage .vg-nudge,
+  .vg-stage .vg-bubble,
+  .vg-stage .vg-pill { transition: none !important; }
+}

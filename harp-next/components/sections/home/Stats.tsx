@@ -100,8 +100,8 @@ export function Stats({ c }: { c: SiteContent["home"]["stats"] }) {
               <div className="mb-5 md:mb-8">
                 <TagBadge tag={s.tag} delay={baseDelay + 0.15} />
 
-                <p className="mt-3 font-light tracking-[-0.06em] text-ink leading-none text-[clamp(2.5rem,5vw,5.5rem)]">
-                  <CountUp value={s.value} decimals={s.decimals} suffix={s.suffix} />
+                <p className="mt-3 font-light tracking-[-0.06em] text-ink leading-none text-[clamp(2.25rem,3.9vw,4.5rem)]">
+                  <CountUp value={s.value} decimals={s.decimals} prefix={s.prefix} suffix={s.suffix} />
                 </p>
 
                 <p className="mt-2 max-w-[26ch] text-[13px] leading-[1.45] text-soft">
