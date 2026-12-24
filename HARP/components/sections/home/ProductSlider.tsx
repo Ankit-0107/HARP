@@ -1,22 +1,50 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Img } from "@/components/media/Img";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/ui/Icons";
 import type { Slide } from "@/content/types";
+import { resolveMedia } from "@/lib/assets";
 import { ease } from "@/lib/motion";
 import { cn } from "@/lib/cn";
 
 const DURATION = 6; // seconds per slide
 
+function SlideVideo({ src, poster }: { src: string; poster?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.muted = true;
+    void v.play().catch(() => {});
+  }, [src]);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload="auto"
+      aria-hidden="true"
+      className="h-full w-full object-cover"
+    />
+  );
+}
+
 /** A12 — autoplaying showcase slider: crossfade + slow zoom, prominent embedded CTAs, labeled segmented progress bars, pause on hover/focus. */
 export function ProductSlider({ slides }: { slides: Slide[] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const reduce = useReducedMotion();
   const n = slides.length;
   const s = slides[i]!;
+  const posterSrc = s.src ?? resolveMedia(s.assetId).src ?? undefined;
   const go = (d: number) => setI((v) => (v + d + n) % n);
 
   return (
@@ -47,7 +75,11 @@ export function ProductSlider({ slides }: { slides: Slide[] }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 1.2, ease }}
           >
-            <Img assetId={s.assetId} alt={s.title} tone="dark" sizes="100vw" />
+            {s.videoSrc && !reduce ? (
+              <SlideVideo src={s.videoSrc} poster={posterSrc} />
+            ) : (
+              <Img src={s.src} assetId={s.assetId} alt={s.title} tone="dark" sizes="100vw" />
+            )}
             <div className="absolute inset-0 bg-gradient-to-tr from-black/85 via-black/35 to-black/15" />
 
             {/* Slide text + prominent embedded CTAs */}

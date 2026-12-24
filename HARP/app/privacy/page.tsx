@@ -23,7 +23,7 @@ export default function PrivacyPage() {
               <p className="eyebrow mb-3">Legal review required</p>
               <p className="max-w-[52ch] text-[15px] leading-[1.5] text-soft">
                 No privacy policy has been written for {c.brand.name}. The reference site&rsquo;s wording was deliberately not reused: a privacy policy is a legal document and must be
-                drafted or approved by {c.brand.name}&rsquo;s counsel to match what the site actually collects (contact form, newsletter sign-ups, server logs).
+                drafted or approved by {c.brand.name}&rsquo;s counsel to match what the site actually collects (contact form, server logs).
               </p>
             </FramedPanel>
           )}

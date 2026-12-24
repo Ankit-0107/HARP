@@ -6,6 +6,7 @@ import { MotionProvider } from "@/components/providers/MotionProvider";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { Footer } from "@/components/layout/Footer";
+import { cn } from "@/lib/utils";
 
 const c = getContent();
 
@@ -21,7 +22,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} ${spaceMono.variable} ${skywall.variable}`}>
+    <html lang="en" className={cn(sans.variable, mono.variable, spaceMono.variable, skywall.variable)}>
       <body>
         <MotionProvider>
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:bg-white focus:px-3 focus:py-2">Skip to content</a>

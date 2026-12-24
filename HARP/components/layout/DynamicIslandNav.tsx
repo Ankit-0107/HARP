@@ -238,6 +238,7 @@ export const DEFAULT_DYNAMIC_ISLAND_ITEMS: DynamicIslandItem[] = [
 export interface DynamicIslandNavProps {
   items?: DynamicIslandItem[];
   links?: Array<{ label: string; href: string }>;
+  scrolled?: boolean;
   className?: string;
 }
 
@@ -255,9 +256,13 @@ const SPRING_TRANSITION = {
  * Features dark glassmorphism, active indicator sliding pill with spring physics,
  * expandable active/hovered labels, and tactile press response.
  */
-export function DynamicIslandNav({ items: propItems, links, className }: DynamicIslandNavProps) {
+export function DynamicIslandNav({ items: propItems, links, scrolled = false, className }: DynamicIslandNavProps) {
   const pathname = usePathname();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const isProductPage = pathname === "/capabilities" || pathname.startsWith("/capabilities/");
+  const hideOnScroll = isProductPage && scrolled;
+  const shouldHide = hideOnScroll && !revealed;
 
   // Normalize items from either `items` or `links` prop, or fallback to default
   const items: DynamicIslandItem[] = React.useMemo(() => {
@@ -326,7 +331,12 @@ export function DynamicIslandNav({ items: propItems, links, className }: Dynamic
           <motion.div
             layoutId="dynamic-island-active-pill"
             transition={SPRING_TRANSITION}
-            className="absolute inset-0 rounded-[24px] bg-white/[0.12] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)] pointer-events-none"
+            className={cn(
+              "pointer-events-none absolute inset-0 rounded-[24px]",
+              scrolled
+                ? "bg-black/35 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22)]"
+                : "bg-white/[0.12] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.09)]"
+            )}
           />
         )}
 
@@ -338,7 +348,11 @@ export function DynamicIslandNav({ items: propItems, links, className }: Dynamic
           onBlur={() => setHoveredId(null)}
           className={cn(
             "relative z-10 flex h-[48px] items-center rounded-[24px] outline-none select-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-white/80",
-            isExpanded ? "text-white" : "text-white/56 hover:text-white"
+            isExpanded
+              ? "text-white"
+              : scrolled
+                ? "text-white/90 hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+                : "text-white/56 hover:text-white"
           )}
         >
           {/* Icon box */}
@@ -374,43 +388,84 @@ export function DynamicIslandNav({ items: propItems, links, className }: Dynamic
   return (
     <header
       className={cn(
-        "pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center p-4 md:p-5",
+        "pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center",
         className
       )}
     >
-      <motion.nav
-        layout
-        transition={SPRING_TRANSITION}
-        aria-label="Main"
-        onMouseLeave={() => setHoveredId(null)}
-        className="pointer-events-auto relative flex h-[62px] items-center rounded-[31px] bg-[#101013]/90 p-[7px] backdrop-blur-[20px] backdrop-saturate-[170%] border border-white/[0.08] shadow-[0px_2px_4px_0px_rgba(0,0,0,0.22),0px_16px_38px_-12px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.08)]"
+      <div
+        onMouseLeave={() => setRevealed(false)}
+        onFocusCapture={() => setRevealed(true)}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setRevealed(false);
+          }
+        }}
+        className={cn(
+          "relative flex flex-col items-center pt-4 md:pt-5",
+          hideOnScroll && revealed ? "pointer-events-auto" : "pointer-events-none"
+        )}
       >
-        <ul className="flex items-center gap-1.5 m-0 p-0 list-none">
-          {leftItems.map(renderNavItem)}
+        {/* Top-edge hover hotzone so users can reveal the hidden product-page navbar and leave cleanly */}
+        {hideOnScroll && (
+          <div
+            aria-hidden
+            onMouseEnter={() => setRevealed(true)}
+            className="pointer-events-auto absolute left-1/2 top-0 h-8 w-[min(92vw,560px)] -translate-x-1/2"
+          />
+        )}
 
-          {/* Center Brand Emblem (HARP Logo) */}
-          <li className="relative flex items-center shrink-0 mx-0.5">
-            <span className="h-5 w-[1px] bg-white/[0.1] rounded-full mr-2" aria-hidden="true" />
-            <Link
-              href="/"
-              aria-label="HARP Home"
-              className="group relative flex h-[48px] w-[48px] items-center justify-center rounded-[24px] outline-none transition-transform duration-200 hover:scale-110 active:scale-[0.88] focus-visible:ring-2 focus-visible:ring-white/80"
-            >
-              <Image
-                src="/assets/harp/loading.png"
-                alt="HARP Robotics"
-                width={26}
-                height={26}
-                className="h-6 w-auto object-contain opacity-90 transition-all duration-200 group-hover:opacity-100 group-hover:brightness-125"
-                priority
-              />
-            </Link>
-            <span className="h-5 w-[1px] bg-white/[0.1] rounded-full ml-2" aria-hidden="true" />
-          </li>
+        <div
+          onMouseEnter={() => {
+            if (hideOnScroll) setRevealed(true);
+          }}
+          className={cn(
+            "relative z-10 transition-[transform,opacity] duration-[220ms] ease-out motion-reduce:duration-150",
+            shouldHide
+              ? "pointer-events-none -translate-y-[calc(100%+28px)] opacity-0 motion-reduce:translate-y-0"
+              : "pointer-events-auto translate-y-0 opacity-100"
+          )}
+        >
+          <motion.nav
+            layout
+            transition={SPRING_TRANSITION}
+            aria-label="Main"
+            onMouseLeave={() => setHoveredId(null)}
+            className={cn(
+              "relative flex h-[62px] items-center rounded-[31px] p-[7px] border transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out",
+              shouldHide ? "pointer-events-none" : "pointer-events-auto",
+              scrolled
+                ? "bg-[#101013]/38 backdrop-blur-[24px] backdrop-saturate-[180%] border-white/[0.28] shadow-[0px_8px_32px_-8px_rgba(0,0,0,0.28),inset_0_1px_0_0_rgba(255,255,255,0.28)]"
+                : "bg-[#101013]/85 backdrop-blur-[20px] backdrop-saturate-[170%] border-white/[0.08] shadow-[0px_2px_4px_0px_rgba(0,0,0,0.22),0px_16px_38px_-12px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.08)]"
+            )}
+          >
+            <ul className="flex items-center gap-1.5 m-0 p-0 list-none">
+              {leftItems.map(renderNavItem)}
 
-          {rightItems.map(renderNavItem)}
-        </ul>
-      </motion.nav>
+              {/* Center Brand Emblem (HARP Logo) */}
+              <li className="relative flex items-center shrink-0 mx-0.5">
+                <span className="h-5 w-[1px] bg-white/[0.1] rounded-full mr-2" aria-hidden="true" />
+                <Link
+                  href="/"
+                  aria-label="HARP Home"
+                  className="group relative flex h-[48px] w-[48px] items-center justify-center rounded-[24px] outline-none transition-transform duration-200 hover:scale-110 active:scale-[0.88] focus-visible:ring-2 focus-visible:ring-white/80"
+                >
+                  <Image
+                    src="/assets/harp/loading.png"
+                    alt="HARP Robotics"
+                    width={26}
+                    height={26}
+                    className="h-6 w-auto object-contain opacity-90 transition-all duration-200 group-hover:opacity-100 group-hover:brightness-125"
+                    priority
+                  />
+                </Link>
+                <span className="h-5 w-[1px] bg-white/[0.1] rounded-full ml-2" aria-hidden="true" />
+              </li>
+
+              {rightItems.map(renderNavItem)}
+            </ul>
+          </motion.nav>
+        </div>
+      </div>
     </header>
   );
 }

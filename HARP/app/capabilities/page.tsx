@@ -20,10 +20,10 @@ export default function CapabilitiesPage() {
         ) : null}
         <div>
           {k.eyebrow ? <p className="eyebrow mb-4">{k.eyebrow}</p> : null}
-          <h1 className="h-display text-[clamp(3rem,9vw,9rem)] font-light"><SplitText text={k.title} trigger="mount" delay={0.2} stagger={0.035} /></h1>
+          <h1 className="h-display text-[clamp(3rem,8vw,8rem)] font-light"><SplitText text={k.title} trigger="mount" delay={0.2} stagger={0.035} /></h1>
         </div>
       </section>
-      <HexProductShowcase items={k.items} />
+      <HexProductShowcase items={k.items} details={c.capabilityDetails} />
       {/* IndustriesIndex hidden for now:
       <IndustriesIndex c={k.industries} />
       */}

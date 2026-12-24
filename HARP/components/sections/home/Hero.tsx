@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
 import { DotReveal } from "@/components/canvas/DotReveal";
-import { HeroVideo } from "@/components/media/HeroVideo";
+import { AmbientLightCanvas } from "@/components/canvas/AmbientLightCanvas";
+// HeroVideo paused for now — restore when ready to bring back background video:
+// import { HeroVideo } from "@/components/media/HeroVideo";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { ArrowUpRight } from "@/components/ui/Icons";
 import { Reveal, RevealMask } from "@/components/ui/Reveal";
@@ -16,22 +18,30 @@ export function Hero({ c }: { c: SiteContent["home"]["hero"] }) {
       className="relative isolate flex min-h-svh flex-col justify-between overflow-hidden bg-black pt-24 text-white md:pt-28"
       aria-labelledby="hero-title"
     >
+      <AmbientLightCanvas className="-z-20" />
+      {/* HeroVideo hidden for now:
       <HeroVideo
         videoId="home-hero-video"
         posterId="hero-poster"
         className="absolute inset-0 -z-20 h-full w-full object-cover"
       />
-      <DotReveal className="-z-10" />
+      */}
+      <DotReveal className="-z-10 opacity-30" />
 
-      {/* Directional contrast scrim: keeps headline, CTAs, and top chrome legible over video */}
+      {/* Subtle directional vignette keeps headline and bottom telemetry bar crisp */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/45 to-black/50 md:bg-gradient-to-tr md:from-black/85 md:via-black/40 md:to-black/45"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/10 to-black/25"
       />
 
       {/* Primary Hero Content */}
       <div className="container-x my-auto flex flex-col justify-end py-10 md:py-14">
         <div className="max-w-[46rem]">
+          {c.kicker && (
+            <Reveal delay={0.2} className="mb-4">
+              <p className="eyebrow text-white/85">{c.kicker}</p>
+            </Reveal>
+          )}
           <h1
             id="hero-title"
             className="text-balance text-[clamp(2.75rem,6.2vw,5.5rem)] font-medium leading-[0.94] tracking-[-0.055em] text-white"

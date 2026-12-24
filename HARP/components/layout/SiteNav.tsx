@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Link as L } from "@/content/types";
 import { cn } from "@/lib/cn";
+import { HarpLogo } from "@/components/ui/HarpLogo";
 import {
   DynamicIslandNav,
   HomeIcon,
@@ -58,6 +59,18 @@ export function SiteNav({ wordmark, links, socials }: Props) {
 
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Fade out the fixed top-left desktop brand lockup once the page scrolls past the top
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 36);
+    const raf = requestAnimationFrame(update);
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", update);
+    };
+  }, [pathname]);
 
   // Close on Escape; simple focus trap while open
   useEffect(() => {
@@ -113,14 +126,21 @@ export function SiteNav({ wordmark, links, socials }: Props) {
       {/* ================================================================
        *  DESKTOP — unchanged
        * ================================================================ */}
-      <DynamicIslandNav links={links} className="hidden md:flex" />
+      <DynamicIslandNav links={links} scrolled={scrolled} className="hidden md:flex" />
 
       <Link
         href="/"
-        className="pointer-events-auto fixed left-6 top-6 z-50 hidden text-[17px] font-medium tracking-[-0.04em] text-white mix-blend-difference hover:opacity-70 transition-opacity md:block"
+        aria-hidden={scrolled || undefined}
+        tabIndex={scrolled ? -1 : undefined}
+        className={cn(
+          "fixed left-6 top-5 z-50 hidden mix-blend-difference transition-opacity duration-[220ms] ease-out motion-reduce:duration-150 md:top-[26px] md:block",
+          scrolled
+            ? "pointer-events-none opacity-0"
+            : "pointer-events-auto opacity-100 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-70"
+        )}
         aria-label={`${wordmark} — home`}
       >
-        {wordmark}
+        <HarpLogo variant="white" alt="" priority className="h-9 w-auto md:h-24" />
       </Link>
 
       <p
@@ -142,7 +162,12 @@ export function SiteNav({ wordmark, links, socials }: Props) {
           layout
           transition={MOBILE_SPRING}
           aria-label="Main"
-          className="pointer-events-auto relative w-full max-w-[420px] rounded-[30px] bg-[#101013]/90 border border-white/[0.08] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.18),0px_14px_34px_-12px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.07)] backdrop-blur-[20px] backdrop-saturate-[170%]"
+          className={cn(
+            "pointer-events-auto relative w-full max-w-[420px] rounded-[30px] border transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out",
+            scrolled && !mobileOpen
+              ? "bg-[#101013]/38 border-white/[0.28] shadow-[0px_8px_28px_-8px_rgba(0,0,0,0.28),inset_0_1px_0_0_rgba(255,255,255,0.28)] backdrop-blur-[24px] backdrop-saturate-[180%]"
+              : "bg-[#101013]/85 border-white/[0.08] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.18),0px_14px_34px_-12px_rgba(0,0,0,0.55),inset_0_1px_0_0_rgba(255,255,255,0.07)] backdrop-blur-[20px] backdrop-saturate-[170%]"
+          )}
         >
           {/* ── Top bar: active item + HARP logo + hamburger ── */}
           <div className="flex h-[58px] items-center px-2">

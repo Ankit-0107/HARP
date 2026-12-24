@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { GridDrift } from "@/components/canvas/GridDrift";
-import { NewsletterForm } from "./NewsletterForm";
 import { WorldClock } from "./WorldClock";
 import type { SiteContent } from "@/content/types";
 
@@ -10,20 +9,17 @@ export function Footer({ c }: { c: SiteContent }) {
     <footer className="relative isolate overflow-hidden bg-black text-white">
       <GridDrift className="-z-10" />
       <div className="container-x flex min-h-[640px] flex-col justify-between gap-24 pb-8 pt-24">
-        <div className="grid gap-12 md:grid-cols-[1fr_1fr_1.4fr]">
-          <div>
+        <div className="grid gap-12 sm:grid-cols-2 md:grid-cols-[140px_1fr_1fr]">
+          <div aria-hidden className="hidden md:block" />
+          <div className="md:justify-self-center">
             <h2 className="mb-4 font-mono text-[12px] uppercase text-white/50">Menu</h2>
             <ul className="space-y-1.5 text-[17px]">{c.nav.links.map((l) => <li key={l.href}><Link href={l.href} className="hover:text-accent">{l.label}</Link></li>)}</ul>
           </div>
-          <div>
+          <div className="sm:justify-self-end md:justify-self-center">
             <h2 className="mb-4 font-mono text-[12px] uppercase text-white/50">Socials</h2>
             <ul className="space-y-1.5 text-[17px]">
               {c.nav.socials.map((s) => <li key={s.label}>{s.href ? <a href={s.href} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{s.label}</a> : <span className="tbd px-1 text-white/70" title="[TBD] profile not verified">[TBD] {s.label}</span>}</li>)}
             </ul>
-          </div>
-          <div>
-            <h2 className="mb-4 font-mono text-[12px] uppercase text-white/50">{c.nav.newsletter.label}</h2>
-            <NewsletterForm {...c.nav.newsletter} />
           </div>
         </div>
 

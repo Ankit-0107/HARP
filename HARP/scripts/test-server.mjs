@@ -50,7 +50,7 @@ async function run() {
       { path: "/privacy", expected: 200, label: "Privacy Policy" },
       { path: "/robots.txt", expected: 200, label: "Robots" },
       { path: "/sitemap.xml", expected: 200, label: "Sitemap" },
-      { path: "/icon.svg", expected: 200, label: "Favicon SVG" },
+      { path: "/icon.png", expected: 200, label: "Favicon PNG" },
       { path: "/this-route-does-not-exist-404", expected: 404, label: "404 Error Page" },
     ];
 

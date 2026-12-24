@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     if (body && typeof body === "object" && "website" in body && (body as { website?: string }).website) return Response.json({ ok: true });
     return Response.json({ error: "Please check the highlighted fields.", fields: fieldErrors(parsed.error) }, { status: 422 });
   }
-  const { name, email, topic, message } = parsed.data;
+  const { name, email, whatsapp, topic, message } = parsed.data;
 
   try {
     const { client, to, from } = mailConfig();
@@ -26,8 +26,8 @@ export async function POST(req: Request) {
     const htmlTopic = topic ? `<br><strong>Topic:</strong> ${escapeHtml(topic)}` : "";
     const { error } = await client.emails.send({
       from, to, replyTo: email, subject: `${subjectTopic}New contact message from ${name.slice(0, 80)}`,
-      text: `Name: ${name}\nEmail: ${email}\n${textTopic}\n${message}`,
-      html: `<p><strong>Name:</strong> ${escapeHtml(name)}<br><strong>Email:</strong> ${escapeHtml(email)}${htmlTopic}</p><p style="white-space:pre-wrap">${escapeHtml(message)}</p>`,
+      text: `Name: ${name}\nEmail: ${email}\nWhatsApp: ${whatsapp}\n${textTopic}\n${message}`,
+      html: `<p><strong>Name:</strong> ${escapeHtml(name)}<br><strong>Email:</strong> ${escapeHtml(email)}<br><strong>WhatsApp:</strong> ${escapeHtml(whatsapp)}${htmlTopic}</p><p style="white-space:pre-wrap">${escapeHtml(message)}</p>`,
     });
     if (error) { console.error("[contact] Resend error:", error.name); return Response.json({ error: "We could not send your message. Please try again later." }, { status: 502 }); }
     return Response.json({ ok: true });

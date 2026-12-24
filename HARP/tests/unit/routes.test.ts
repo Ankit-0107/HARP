@@ -15,11 +15,12 @@ const req = (url: string, body: unknown, headers: Record<string, string> = {}) =
 beforeEach(() => { _resetRateLimit(); send.mockReset(); create.mockReset(); delete process.env.SEG; });
 
 describe("POST /api/contact", () => {
-  const body = { name: "Ada <b>", email: "ada@example.com", message: "Hello <script>alert(1)</script> there" };
-  it("sends via Resend with reply-to and escaped HTML", async () => {
+  const body = { name: "Ada <b>", email: "ada@example.com", whatsapp: "+91 98765 43210", message: "Hello <script>alert(1)</script> there" };
+  it("sends via Resend with reply-to, whatsapp, and escaped HTML", async () => {
     send.mockResolvedValue({ data: { id: "1" }, error: null });
     const res = await contact(req("/api/contact", body)); expect(res.status).toBe(200);
     const arg = send.mock.calls[0]![0]; expect(arg.to).toBe("owner@example.com"); expect(arg.replyTo).toBe("ada@example.com");
+    expect(arg.html).toContain("+91 98765 43210");
     expect(arg.html).not.toContain("<script>"); expect(arg.html).toContain("&lt;script&gt;");
   });
   it("includes escaped topic context when provided", async () => {
@@ -39,8 +40,8 @@ describe("POST /api/contact", () => {
     const res = await contact(req("/api/contact", { ...body, website: "http://spam" })); expect(res.status).toBe(200); expect(send).not.toHaveBeenCalled();
   });
   it("422 with field errors on bad input", async () => {
-    const res = await contact(req("/api/contact", { name: "", email: "x", message: "y" })); expect(res.status).toBe(422);
-    expect(Object.keys((await res.json()).fields)).toEqual(expect.arrayContaining(["name", "email", "message"]));
+    const res = await contact(req("/api/contact", { name: "", email: "x", whatsapp: "bad", message: "y" })); expect(res.status).toBe(422);
+    expect(Object.keys((await res.json()).fields)).toEqual(expect.arrayContaining(["name", "email", "whatsapp", "message"]));
   });
   it("403 cross-origin, 415 wrong type, 429 after limit", async () => {
     expect((await contact(req("/api/contact", body, { origin: "https://evil.example" }))).status).toBe(403);

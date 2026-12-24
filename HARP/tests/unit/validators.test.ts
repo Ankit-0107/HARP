@@ -4,11 +4,18 @@ import { rateLimit, _resetRateLimit } from "@/lib/rate-limit";
 import { escapeHtml } from "@/lib/mail";
 
 describe("contactSchema", () => {
-  const good = { name: " Ada ", email: "ADA@Example.com ", message: "Hello there, friend." };
-  it("trims and lowercases", () => { const r = contactSchema.parse(good); expect(r.name).toBe("Ada"); expect(r.email).toBe("ada@example.com"); });
-  it("rejects bad email, empty name, short message", () => {
+  const good = { name: " Ada ", email: "ADA@Example.com ", whatsapp: " +91 98765 43210 ", message: "Hello there, friend." };
+  it("trims and lowercases", () => {
+    const r = contactSchema.parse(good);
+    expect(r.name).toBe("Ada");
+    expect(r.email).toBe("ada@example.com");
+    expect(r.whatsapp).toBe("+91 98765 43210");
+  });
+  it("rejects bad email, empty name, invalid whatsapp, short message", () => {
     expect(contactSchema.safeParse({ ...good, email: "nope" }).success).toBe(false);
     expect(contactSchema.safeParse({ ...good, name: " " }).success).toBe(false);
+    expect(contactSchema.safeParse({ ...good, whatsapp: "abc" }).success).toBe(false);
+    expect(contactSchema.safeParse({ ...good, whatsapp: "12345" }).success).toBe(false);
     expect(contactSchema.safeParse({ ...good, message: "short" }).success).toBe(false);
   });
   it("rejects a filled honeypot", () => { expect(contactSchema.safeParse({ ...good, website: "x" }).success).toBe(false); });
