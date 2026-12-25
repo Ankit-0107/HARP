@@ -8,7 +8,6 @@ interface PinnedQuoteBarProps {
   title: string;
   label: string;
   href: string;
-  eyebrow?: string;
 }
 
 /**
@@ -21,7 +20,6 @@ export function PinnedQuoteBar({
   title,
   label,
   href,
-  eyebrow = "Quote",
 }: PinnedQuoteBarProps) {
   return (
     <div className="pointer-events-none sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-end px-5 pb-6 pt-2 md:bottom-6 md:px-10 md:pb-8">
@@ -35,10 +33,7 @@ export function PinnedQuoteBar({
         )}
       >
         <div className="hidden min-w-0 sm:block">
-          <p className="font-mono text-[10px] uppercase leading-none tracking-[0.08em] text-accent">
-            {eyebrow}
-          </p>
-          <p className="mt-1 truncate text-[13px] font-medium leading-tight tracking-[-0.015em] text-white">
+          <p className="truncate text-[13px] font-medium leading-tight tracking-[-0.015em] text-white">
             {title}
           </p>
         </div>

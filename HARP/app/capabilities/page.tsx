@@ -1,7 +1,7 @@
 import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
+import { DockedHeaderCard } from "@/components/layout/DockedHeaderCard";
 import { PreFooterCta } from "@/components/layout/PreFooterCta";
-import { Reveal } from "@/components/ui/Reveal";
 import { SplitText } from "@/components/ui/SplitText";
 import { HexProductShowcase } from "@/components/sections/capabilities/HexProductShowcase";
 // IndustriesIndex hidden for now; backup preserved in components/archive/IndustriesIndex.tsx
@@ -14,21 +14,31 @@ export default function CapabilitiesPage() {
   const k = c.capabilities;
   return (
     <>
-      <section className={`container-x flex flex-col justify-between pb-6 md:pb-8 ${k.intro ? "min-h-[42svh] pt-24 md:pt-28" : "pt-24 md:pt-28"}`}>
-        {k.intro ? (
-          <Reveal delay={0.2} className="md:ml-auto"><p className="max-w-[40ch] text-[17px] font-medium leading-[1.3]">{k.intro}</p></Reveal>
-        ) : null}
-        <div>
-          {k.eyebrow ? <p className="eyebrow mb-4">{k.eyebrow}</p> : null}
-          <h1 className="h-display text-[clamp(3rem,8vw,8rem)] font-light"><SplitText text={k.title} trigger="mount" delay={0.2} stagger={0.035} /></h1>
+      <DockedHeaderCard>
+        <h1 className="h-display text-[clamp(3rem,7.2vw,7rem)] font-light">
+          <SplitText text="PRODUCTS" trigger="mount" delay={0.2} stagger={0.035} />
+        </h1>
+      </DockedHeaderCard>
+
+      {/* Obsidian dark stage matching CategoriesShowcase on the Home page */}
+      <div className="relative isolate overflow-x-clip bg-[#0a0a0b] pb-16 pt-2 text-white md:pb-24 md:pt-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+        >
+          <div className="absolute -left-24 top-8 size-[28rem] rounded-full bg-accent/[0.08] blur-3xl" />
+          <div className="absolute -right-20 top-1/3 size-[26rem] rounded-full bg-white/[0.05] blur-3xl" />
+          <div className="absolute bottom-24 left-1/4 size-[24rem] rounded-full bg-accent/[0.05] blur-3xl" />
+          <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-b from-transparent to-[#0a0a0b]" />
         </div>
-      </section>
-      <HexProductShowcase items={k.items} details={c.capabilityDetails} />
+
+        <HexProductShowcase items={k.items} details={c.capabilityDetails} />
+      </div>
+
       {/* IndustriesIndex hidden for now:
       <IndustriesIndex c={k.industries} />
       */}
       <PreFooterCta
-        eyebrow="Custom Engineering"
         heading="Need a custom robotics or additive manufacturing setup?"
         button="Request Product Consultation"
         href="/contact?topic=products"

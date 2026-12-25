@@ -13,7 +13,6 @@ type C = SiteContent["careers"];
 export function CareersHeader({ c }: { c: C }) {
   return (
     <section className="container-x flex min-h-[86svh] flex-col justify-end pb-10 pt-28 md:pb-16" aria-labelledby="careers-title">
-      <p className="eyebrow mb-6">{c.eyebrow}</p>
       <h1 id="careers-title" className="h-display max-w-[14ch] text-[clamp(3rem,8vw,8rem)] font-light"><SplitText text={c.title} trigger="mount" delay={0.2} stagger={0.03} /></h1>
       <Reveal delay={0.7} className="mt-8 flex max-w-[44ch] flex-col items-start gap-6"><p className="text-[17px] font-medium leading-[1.3]">{c.body}</p><PixelButton href={c.ctaHref ?? "#positions"}>{c.cta}</PixelButton></Reveal>
     </section>
@@ -74,7 +73,6 @@ export function GalleryTicker({
 export function Positions({ c }: { c: C }) {
   return (
     <section id="positions" className="container-x scroll-mt-10 py-16 md:py-24" aria-labelledby="positions-title">
-      <p className="eyebrow mb-4">{c.apply}</p>
       <h2 id="positions-title" className="h-section text-[clamp(2.5rem,4.6vw,4.5rem)]"><SplitText text={c.positionsTitle} by="words" /></h2>
       <p className="mt-5 inline-flex items-center gap-2 rounded-sm bg-surface px-2.5 py-1.5 text-[13px]"><span className="font-mono"><CountUp value={c.positionsCount} /></span> Open Positions</p>
       <ul className="mt-10 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">

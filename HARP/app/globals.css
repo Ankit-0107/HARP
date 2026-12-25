@@ -82,18 +82,27 @@ html.lenis, html.lenis body { height: auto; }
     border-color: rgba(235, 228, 212, 0.18);
     box-shadow: inset 0 1px 0 rgba(245, 240, 228, 0.16), 0 28px 56px -28px rgba(0, 0, 0, 0.68);
   }
+  .harp-glass-ocean {
+    background: linear-gradient(145deg, rgba(16, 26, 28, 0.92) 0%, rgba(21, 35, 39, 0.88) 60%, rgba(24, 44, 50, 0.86) 100%);
+    -webkit-backdrop-filter: blur(24px) saturate(155%);
+    backdrop-filter: blur(24px) saturate(155%);
+    border-color: rgba(165, 225, 235, 0.18);
+    box-shadow: inset 0 1px 0 rgba(190, 238, 245, 0.16), 0 28px 56px -28px rgba(0, 0, 0, 0.7);
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .harp-glass-obsidian { background: #161a14; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .harp-glass-slate { background: #171d26; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .harp-glass-stone { background: #24221e; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .harp-glass-ocean { background: #142226; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 @media (prefers-contrast: more) {
   .harp-glass-obsidian,
   .harp-glass-slate,
-  .harp-glass-stone { border-color: rgba(255, 255, 255, 0.55); }
+  .harp-glass-stone,
+  .harp-glass-ocean { border-color: rgba(255, 255, 255, 0.55); }
 }
 
 /* Hover effects only where hover exists (matches the original @media (hover:hover) guards) */

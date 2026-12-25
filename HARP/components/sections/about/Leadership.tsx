@@ -12,7 +12,6 @@ export function Leadership({ c }: { c: SiteContent["about"]["leadership"] }) {
 
   return (
     <section className="container-x py-16 md:py-24" aria-labelledby="leadership-title">
-      <p className="eyebrow mb-4">{c.eyebrow}</p>
       <h2 id="leadership-title" className="h-section mb-10 text-[clamp(2.5rem,4.6vw,4.5rem)]">
         <SplitText text={c.title} by="words" />
       </h2>

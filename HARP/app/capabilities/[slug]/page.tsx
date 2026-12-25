@@ -10,10 +10,11 @@ import { HexBadge } from "@/components/sections/capabilities/HexProductCard";
 import { ProductMediaExplorer } from "@/components/sections/capabilities/ProductMediaExplorer";
 import { RelatedProductCards } from "@/components/sections/capabilities/RelatedProductCards";
 import { PinnedQuoteBar } from "@/components/sections/capabilities/PinnedQuoteBar";
+import { SystemsExpandCards } from "@/components/sections/capabilities/SystemsExpandCards";
 import { DrawLine, Reveal } from "@/components/ui/Reveal";
 import { SplitText } from "@/components/ui/SplitText";
 import { FramedPanel } from "@/components/ui/FramedPanel";
-import { ArrowDown, ArrowUpRight } from "@/components/ui/Icons";
+import { ArrowDown } from "@/components/ui/Icons";
 
 type Params = { slug: string };
 export const dynamicParams = false;
@@ -46,15 +47,50 @@ export default async function CapabilityPage({ params }: { params: Promise<Param
   const others = c.capabilities.items.filter((i) => i.slug !== slug);
   const quoteLabel = d.ctaLabel ?? "Enquire About This Product";
   const quoteHref = `/contact?topic=products&item=${encodeURIComponent(d.title)}`;
+  const systemMediaPool: Array<{
+    src: string;
+    alt: string;
+    fit: "cover" | "contain";
+    mode?: string;
+  }> = [
+    ...(d.sequence?.steps.map((st) => ({
+      src: st.src,
+      alt: st.alt,
+      fit: "cover" as const,
+      mode: st.title,
+    })) ?? []),
+    ...(d.gallery?.map((g) => ({
+      src: g.src,
+      alt: g.alt,
+      fit: g.kind === "render" ? ("contain" as const) : ("cover" as const),
+      mode: g.mode,
+    })) ?? []),
+  ];
+  const systemCards = d.systems.map((s, i) => {
+    const media =
+      systemMediaPool.length > 0
+        ? systemMediaPool[i % systemMediaPool.length]
+        : undefined;
+    const tagParts = [d.title, media?.mode].filter(Boolean);
+    return {
+      index: String(i + 1).padStart(2, "0"),
+      title: s.title,
+      body: s.body,
+      imageSrc: media?.src ?? item.src,
+      imageAlt: media?.alt ?? s.title,
+      imageFit: media?.fit ?? item.mediaFit ?? "cover",
+      tagLine: tagParts.join("  •  "),
+    };
+  });
 
   return (
     <>
       <div className="relative" data-product-scope>
         <section className="container-x pb-10 pt-28 md:pb-14">
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <p className="eyebrow">
+          <span className="inline-flex items-center rounded-full border border-black/15 bg-surface px-3 py-1 font-mono text-[10px] uppercase tracking-[0.05em] text-ink">
             {item.tag && item.tag !== "TBD" ? `${item.index} — ${item.tag}` : item.index}
-          </p>
+          </span>
           {d.availability && (
             <span className="inline-flex items-center rounded-full border border-black/15 bg-surface px-3 py-1 font-mono text-[10px] uppercase tracking-[0.05em] text-soft">
               {d.availability}
@@ -73,30 +109,10 @@ export default async function CapabilityPage({ params }: { params: Promise<Param
         </h1>
 
         {d.status === "published" && (
-          <Reveal delay={0.45} className="mt-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <Reveal delay={0.45} className="mt-8">
             <p className="max-w-[44ch] text-[18px] leading-[1.35] text-ink/90 md:text-[20px]">
               {d.intro}
             </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <PixelButton
-                href={quoteHref}
-                variant="accent"
-                className="font-semibold ring-1 ring-ink/15 shadow-[0_10px_28px_-10px_rgba(200,250,0,0.85)]"
-              >
-                <span className="inline-flex items-center gap-2">
-                  {quoteLabel}
-                  <ArrowUpRight className="size-4 shrink-0" />
-                </span>
-              </PixelButton>
-              {d.specs && d.specs.length > 0 && (
-                <a
-                  href="#specifications"
-                  className="inline-flex h-12 items-center gap-2 rounded-full border border-black/20 px-5 font-mono text-[11px] uppercase tracking-[0.05em] text-ink transition-colors hover:border-ink hover:bg-surface"
-                >
-                  Specs <ArrowDown className="size-3.5" aria-hidden />
-                </a>
-              )}
-            </div>
           </Reveal>
         )}
       </section>
@@ -220,16 +236,18 @@ export default async function CapabilityPage({ params }: { params: Promise<Param
             <div className="container-x">
               <div className="flex flex-col justify-between gap-6 border-b border-white/15 pb-8 md:flex-row md:items-end">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent">
-                    Technical Specifications
-                  </p>
                   <h2
                     id="systems-title"
-                    className="mt-3 flex items-center gap-3 text-[clamp(1.65rem,2.8vw,2.5rem)] font-medium tracking-[-0.03em]"
+                    className="flex items-center gap-3 text-[clamp(1.65rem,2.8vw,2.5rem)] font-medium tracking-[-0.03em]"
                   >
                     <ArrowDown className="size-6 text-accent" aria-hidden />
-                    {d.systemsLabel}
+                    Technical Specifications
                   </h2>
+                  {d.systemsLabel && (
+                    <p className="mt-2 text-[15px] text-white/65">
+                      {d.systemsLabel}
+                    </p>
+                  )}
                 </div>
                 {d.availability && (
                   <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-white/65">
@@ -258,29 +276,12 @@ export default async function CapabilityPage({ params }: { params: Promise<Param
             </div>
           </section>
 
-          {/* Core Systems Breakdown */}
-          <section className="container-x py-12 md:py-20" aria-label="Systems">
-            <ol>
-              {d.systems.map((s, i) => (
-                <li key={s.title}>
-                  <DrawLine className="text-black/15" />
-                  <Reveal className="grid gap-4 py-8 md:grid-cols-[1fr_2fr]">
-                    <p className="font-mono text-[11px] text-mute">
-                      [{String(i + 1).padStart(2, "0")}]
-                    </p>
-                    <div>
-                      <h3 className="text-[clamp(1.4rem,2.2vw,1.9rem)] font-light tracking-[-0.04em]">
-                        {s.title}
-                      </h3>
-                      <p className="mt-2 max-w-[52ch] text-[14px] leading-[1.5] text-soft">
-                        {s.body}
-                      </p>
-                    </div>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
-          </section>
+          {/* Core Systems Breakdown — scroll-driven expanding/collapsing cards */}
+          <SystemsExpandCards
+            items={systemCards}
+            label="Systems"
+            heading="Core systems"
+          />
 
           {/* Target Industries & Use Cases */}
           {d.applications && d.applications.length > 0 && (
@@ -290,7 +291,6 @@ export default async function CapabilityPage({ params }: { params: Promise<Param
             >
               <DrawLine className="text-black/15" />
               <div className="pt-10">
-                <p className="eyebrow mb-3">Applications</p>
                 <h2
                   id="applications-title"
                   className="h-section text-[clamp(1.75rem,3vw,2.75rem)]"
@@ -322,8 +322,13 @@ export default async function CapabilityPage({ params }: { params: Promise<Param
         </>
       )}
 
-      <nav aria-label="Other products" className="container-x py-10">
-        <p className="eyebrow mb-4">More products</p>
+      <nav aria-labelledby="more-products-title" className="container-x py-10">
+        <h2
+          id="more-products-title"
+          className="h-section mb-6 text-[clamp(1.5rem,2.4vw,2rem)]"
+        >
+          More products
+        </h2>
         <RelatedProductCards items={others} />
       </nav>
 
@@ -335,7 +340,7 @@ export default async function CapabilityPage({ params }: { params: Promise<Param
       </div>
 
       <PreFooterCta
-        eyebrow="Quote Only"
+        eyebrow="Custom Orders"
         heading={`Interested in deploying ${d.title}?`}
         button={quoteLabel}
         href={quoteHref}

@@ -80,7 +80,6 @@ export function ProductMediaExplorer({
         >
           <div className="mb-8 flex flex-col justify-between gap-5 md:mb-10 md:flex-row md:items-end">
             <div>
-              <p className="eyebrow mb-3">{sequence.eyebrow}</p>
               <h2
                 id="sequence-title"
                 className="h-section text-[clamp(2rem,3.8vw,3.5rem)]"
@@ -227,7 +226,6 @@ export function ProductMediaExplorer({
         >
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="eyebrow mb-3">Hardware & CAD Views</p>
               <h2
                 id="hardware-gallery-title"
                 className="h-section text-[clamp(1.75rem,3vw,2.75rem)]"

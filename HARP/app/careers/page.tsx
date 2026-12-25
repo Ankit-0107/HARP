@@ -26,7 +26,6 @@ export default function CareersPage() {
       {/* Open Positions hidden while HARP is not actively hiring (k.hiringOpen === false): */}
       {showPositions && <Positions c={k} />}
       <PreFooterCta
-        eyebrow="Hardware & Engineering"
         heading="Building real hardware? Tell us what you have made."
         button="Write to Us"
         href="/contact?topic=careers"

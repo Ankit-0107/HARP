@@ -1,24 +1,17 @@
 import { getContent } from "@/lib/content";
-import { CATEGORY_SLUGS } from "@/lib/news";
+import { DockedHeaderCard } from "@/components/layout/DockedHeaderCard";
 import { PixelButton } from "@/components/ui/PixelButton";
 import { ArrowUpRight } from "@/components/ui/Icons";
 import { SplitText } from "@/components/ui/SplitText";
-import { WorkshopCategoryTabs } from "@/components/news/WorkshopCategoryTabs";
 
 export default function WorkshopsFilterLayout({ children }: { children: React.ReactNode }) {
   const c = getContent();
-  const tabs = Object.entries(CATEGORY_SLUGS).map(([slug, label]) => ({
-    slug,
-    href: `/newsroom/filters/${slug}`,
-    label,
-  }));
 
   return (
     <>
-      <section className="container-x pb-8 pt-28 md:pb-12">
-        <p className="eyebrow mb-4">{c.newsroom.eyebrow}</p>
+      <DockedHeaderCard>
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <h1 className="h-display text-[clamp(3rem,8vw,8rem)] font-light">
+          <h1 className="h-display text-[clamp(3rem,7.2vw,7rem)] font-light">
             <SplitText text={c.newsroom.title} trigger="mount" delay={0.2} />
           </h1>
           <div className="flex flex-col items-start gap-4 md:max-w-[38ch] md:pb-2">
@@ -26,7 +19,7 @@ export default function WorkshopsFilterLayout({ children }: { children: React.Re
               Practical robotics engineering, hybrid locomotion, and rapid fabrication workshops for technical teams and institutions.
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              <PixelButton href="/contact?topic=workshop" variant="accent">
+              <PixelButton href="/contact?topic=workshop" variant="dark">
                 <span className="inline-flex items-center gap-2">
                   Register or Enquire
                   <ArrowUpRight className="size-4" />
@@ -41,8 +34,7 @@ export default function WorkshopsFilterLayout({ children }: { children: React.Re
             </div>
           </div>
         </div>
-        <WorkshopCategoryTabs tabs={tabs} />
-      </section>
+      </DockedHeaderCard>
       {children}
     </>
   );

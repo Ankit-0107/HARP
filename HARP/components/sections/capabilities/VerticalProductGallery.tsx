@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "@/components/ui/Icons";
 import { CardBody, CardContainer, CardItem } from "@/components/ui/3d-card";
 import { smoothScrollTo } from "@/components/providers/SmoothScroll";
@@ -12,11 +12,18 @@ import {
   SpecQuickViewDialog,
   type CapabilityDetailEntry,
 } from "./SpecQuickViewDialog";
-import { SystemCompareDialog } from "./SystemCompareDialog";
 import {
   buildGalleryFilterOptions,
   positiveMod,
 } from "./verticalGalleryMath";
+
+/* Critically damped Apple spring for the sliding filter indicator (zero overshoot, interruptible). */
+const FILTER_PILL_SPRING = {
+  type: "spring" as const,
+  stiffness: 400,
+  damping: 34,
+  mass: 0.75,
+};
 
 function filterCatalogItems(items: Capability[], activeFilter: string): Capability[] {
   if (activeFilter === "all") return items;
@@ -45,6 +52,45 @@ function getItemBrief(item: Capability, detail?: CapabilityDetailEntry): string 
   );
 }
 
+export const PRODUCT_CARD_THEMES = [
+  {
+    surface: "harp-glass-obsidian text-white",
+    activeBorder: "border-[rgba(200,250,0,0.42)]",
+    hoverBorder: "[@media(hover:hover)]:hover:border-[rgba(200,250,0,0.52)]",
+    indexPill: "bg-accent/15 text-accent",
+    badge: "border-accent/25 bg-accent/10 text-white",
+    primaryCta: "bg-accent text-ink [@media(hover:hover)]:hover:bg-[#d6ff33]",
+    secondaryCta: "border-white/20 bg-white/[0.06] text-white [@media(hover:hover)]:hover:border-white/45 [@media(hover:hover)]:hover:bg-white/[0.12]",
+  },
+  {
+    surface: "harp-glass-slate text-white",
+    activeBorder: "border-[rgba(186,210,240,0.42)]",
+    hoverBorder: "[@media(hover:hover)]:hover:border-[rgba(210,228,255,0.52)]",
+    indexPill: "bg-white/[0.12] text-white/90",
+    badge: "border-white/20 bg-white/[0.08] text-white/92",
+    primaryCta: "bg-white text-ink [@media(hover:hover)]:hover:bg-surface",
+    secondaryCta: "border-white/22 bg-white/[0.07] text-white [@media(hover:hover)]:hover:border-white/48 [@media(hover:hover)]:hover:bg-white/[0.14]",
+  },
+  {
+    surface: "harp-glass-ocean text-white",
+    activeBorder: "border-[rgba(165,225,235,0.42)]",
+    hoverBorder: "[@media(hover:hover)]:hover:border-[rgba(190,238,245,0.52)]",
+    indexPill: "bg-white/[0.12] text-[#d6f4f8]",
+    badge: "border-[#a5e1eb]/25 bg-[#a5e1eb]/10 text-[#eaf9fb]",
+    primaryCta: "bg-[#edf9fb] text-[#0c1a1d] [@media(hover:hover)]:hover:bg-white",
+    secondaryCta: "border-[#d6f4f8]/24 bg-white/[0.07] text-[#edf9fb] [@media(hover:hover)]:hover:border-[#d6f4f8]/50 [@media(hover:hover)]:hover:bg-white/[0.14]",
+  },
+  {
+    surface: "harp-glass-stone text-[#f4f3ef]",
+    activeBorder: "border-[rgba(235,228,212,0.42)]",
+    hoverBorder: "[@media(hover:hover)]:hover:border-[rgba(245,240,228,0.52)]",
+    indexPill: "bg-[#f4f3ef]/12 text-[#f4f3ef]",
+    badge: "border-[#f4f3ef]/22 bg-[#f4f3ef]/10 text-[#f4f3ef]",
+    primaryCta: "bg-[#f4f3ef] text-[#141413] [@media(hover:hover)]:hover:bg-white",
+    secondaryCta: "border-[#f4f3ef]/24 bg-[#f4f3ef]/[0.07] text-[#f4f3ef] [@media(hover:hover)]:hover:border-[#f4f3ef]/50 [@media(hover:hover)]:hover:bg-[#f4f3ef]/[0.14]",
+  },
+] as const;
+
 function Product3DCard({
   item,
   idx,
@@ -64,6 +110,8 @@ function Product3DCard({
   const hasTag = Boolean(item.tag && item.tag !== "TBD");
   const codeLabel = hasTag ? item.tag : `SYS-${item.index}`;
   const briefText = getItemBrief(item, detail);
+  const previewSpecs = detail?.specs?.slice(0, 3) ?? [];
+  const theme = PRODUCT_CARD_THEMES[globalIdx % PRODUCT_CARD_THEMES.length]!;
 
   return (
     <article
@@ -74,80 +122,104 @@ function Product3DCard({
       <CardContainer containerClassName="py-0 block w-full" className="block w-full">
         <CardBody
           className={cn(
-            "group/card relative flex h-auto w-full flex-col rounded-2xl border p-4 transition-[border-color,background-color,box-shadow] duration-300 ease-[var(--ease-out)] md:p-6 dark:bg-carbon",
-            isCurrent
-              ? "border-black/20 bg-surface shadow-sm dark:border-white/25"
-              : "border-black/10 bg-surface/65 dark:border-white/[0.15]",
-            "[@media(hover:hover)]:hover:border-black/30 [@media(hover:hover)]:hover:bg-surface [@media(hover:hover)]:hover:shadow-2xl",
+            "group/card relative flex h-auto w-full flex-col rounded-[24px] border p-4 transition-[border-color,box-shadow] duration-300 ease-[var(--ease-out)] md:p-6",
+            theme.surface,
+            isCurrent && theme.activeBorder,
+            theme.hoverBorder,
           )}
         >
-          {/* Clickable 3D product stage opening Quick View unchanged */}
+          {/* Clickable 3D product stage opening Quick View */}
           <button
             type="button"
             onClick={(e) => onOpenQuickView(idx, e.currentTarget)}
             aria-label={`Inspect ${item.title} (${item.index})`}
-            className="block w-full cursor-pointer rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            className="block w-full cursor-pointer rounded-[18px] text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <CardItem
-              translateZ="35"
+              translateZ="30"
               className="flex w-full flex-wrap items-center justify-between gap-2.5"
             >
-              <div className="flex min-w-0 items-baseline gap-2.5">
-                <span className="font-mono text-[11px] text-soft tabular-nums">
-                  ({item.index})
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span
+                  className={cn(
+                    "inline-flex h-6 shrink-0 items-center rounded-full px-2.5 font-mono text-[11px] font-medium tabular-nums",
+                    theme.indexPill,
+                  )}
+                >
+                  {item.index}
                 </span>
-                <h2 className="truncate font-sans text-[clamp(1.15rem,1.9vw,1.5rem)] font-medium tracking-[-0.03em] text-ink dark:text-white">
+                <h2 className="truncate font-sans text-[clamp(1.2rem,2vw,1.6rem)] font-semibold tracking-[-0.03em] text-white">
                   {item.title}
                 </h2>
               </div>
 
               <span
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em]",
-                  isLightRender
-                    ? "border-black/10 bg-paper text-ink"
-                    : "border-black/15 bg-paper/80 text-ink dark:border-white/20 dark:bg-black/40 dark:text-white",
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-medium tracking-[-0.01em]",
+                  theme.badge,
                 )}
               >
                 <span
                   aria-hidden
                   className={cn(
-                    "size-1.5 rounded-full",
-                    isCurrent ? "bg-accent ring-1 ring-ink/30" : "bg-ink/35 dark:bg-white/40",
+                    "size-1.5 rounded-full transition-colors duration-200",
+                    isCurrent ? "bg-accent" : "bg-white/40",
                   )}
                 />
                 {codeLabel}
               </span>
             </CardItem>
 
-            <CardItem translateZ="75" className="mt-3.5 w-full md:mt-4">
+            <CardItem translateZ="70" className="mt-4 w-full">
               <div
                 className={cn(
-                  "relative aspect-[16/10] w-full overflow-hidden rounded-xl transition-shadow duration-300 group-hover/card:shadow-xl",
-                  isLightRender ? "border border-black/10 bg-paper" : "bg-graphite",
+                  "relative aspect-[16/10] w-full overflow-hidden rounded-[18px] transition-shadow duration-300 group-hover/card:shadow-[0_22px_48px_-16px_rgba(0,0,0,0.62)]",
+                  isLightRender
+                    ? "border border-white/15 bg-[radial-gradient(circle_at_50%_42%,#ffffff_0%,#ecece8_100%)]"
+                    : "border border-white/10 bg-[#0b0c0d]",
                 )}
               >
-                <GalleryPlate
-                  item={item}
-                  index={globalIdx}
-                  sizes="(min-width:1200px) 780px, (min-width:810px) 58vw, 92vw"
-                />
+                <div className="size-full transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover/card:scale-[1.02]">
+                  <GalleryPlate
+                    item={item}
+                    index={globalIdx}
+                    sizes="(min-width:1200px) 780px, (min-width:810px) 58vw, 92vw"
+                  />
+                </div>
               </div>
             </CardItem>
 
-            <CardItem translateZ="35" className="mt-3.5 w-full md:mt-4">
-              <p className="max-w-[58ch] text-[13.5px] leading-[1.5] text-soft md:text-[14.5px]">
+            <CardItem translateZ="28" className="mt-4 w-full">
+              <p className="max-w-[58ch] text-pretty text-[14px] leading-[1.52] text-white/80 md:text-[14.5px]">
                 {briefText}
               </p>
             </CardItem>
           </button>
 
-          {/* Non-nested action footer */}
+          {/* Grounded verified telemetry preview strip */}
+          {previewSpecs.length > 0 && (
+            <CardItem translateZ="20" className="mt-4 w-full">
+              <dl className="grid grid-cols-3 gap-2 rounded-[14px] border border-white/[0.1] bg-black/28 p-3">
+                {previewSpecs.map((spec) => (
+                  <div key={spec.label} className="min-w-0">
+                    <dt className="truncate text-[11px] font-medium text-white/58">
+                      {spec.label}
+                    </dt>
+                    <dd className="mt-0.5 truncate text-[13px] font-semibold tracking-[-0.015em] text-white tabular-nums md:text-[13.5px]">
+                      {spec.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </CardItem>
+          )}
+
+          {/* Cohesive non-nested action footer */}
           <CardItem
-            translateZ="30"
-            className="mt-4 flex w-full flex-wrap items-center justify-between gap-2.5 border-t border-black/10 pt-3.5 dark:border-white/15"
+            translateZ="26"
+            className="mt-4 flex w-full flex-wrap items-center justify-between gap-2.5 border-t border-white/[0.1] pt-4"
           >
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.05em] text-soft">
+            <span className="text-[12px] font-medium text-white/62">
               {detail?.availability ?? (isLightRender ? "CAD Platform" : "Field Prototype")}
             </span>
 
@@ -155,15 +227,25 @@ function Product3DCard({
               <button
                 type="button"
                 onClick={(e) => onOpenQuickView(idx, e.currentTarget)}
-                className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-black/15 bg-paper px-4 font-mono text-[11px] uppercase tracking-[0.05em] text-ink transition-[border-color,background-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 [@media(hover:hover)]:hover:border-ink [@media(hover:hover)]:hover:bg-ink [@media(hover:hover)]:hover:text-white focus-visible:ring-2 focus-visible:ring-focus"
+                className={cn(
+                  "inline-flex min-h-[44px] cursor-pointer items-center rounded-full border px-4 text-[13px] font-medium tracking-[-0.01em] transition-[border-color,background-color,color,transform] duration-[150ms] ease-out active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-accent",
+                  theme.secondaryCta,
+                )}
               >
                 Quick View
               </button>
               <Link
                 href={`/capabilities/${item.slug}`}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.05em] text-white transition-[background-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 [@media(hover:hover)]:hover:bg-accent [@media(hover:hover)]:hover:text-ink focus-visible:ring-2 focus-visible:ring-focus"
+                className={cn(
+                  "group/link inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4.5 text-[13px] font-semibold tracking-[-0.01em] transition-[background-color,color,transform] duration-[150ms] ease-out active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-accent",
+                  theme.primaryCta,
+                )}
               >
-                Open Specs <ArrowUpRight className="size-3.5" aria-hidden />
+                <span>Open Specs</span>
+                <ArrowUpRight
+                  className="size-3.5 transition-transform duration-[150ms] [@media(hover:hover)]:group-hover/link:translate-x-[1.5px] [@media(hover:hover)]:group-hover/link:-translate-y-[1.5px]"
+                  aria-hidden
+                />
               </Link>
             </div>
           </CardItem>
@@ -193,7 +275,6 @@ export function VerticalProductGallery({
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [compareOpen, setCompareOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState("all");
 
   const filterMeta = useMemo(() => buildGalleryFilterOptions(items), [items]);
@@ -283,18 +364,6 @@ export function VerticalProductGallery({
     [activeFilter, scrollToCard],
   );
 
-  const handleCompareFocus = useCallback(
-    (fullIdx: number) => {
-      if (activeFilter !== "all") {
-        setActiveFilter("all");
-        requestAnimationFrame(() => selectItemIndex(fullIdx, true));
-      } else {
-        selectItemIndex(fullIdx, true);
-      }
-    },
-    [activeFilter, selectItemIndex],
-  );
-
   const openQuickViewForIndex = useCallback(
     (idx: number, trigger?: HTMLElement | null) => {
       lastFocusRef.current = trigger ?? (document.activeElement as HTMLElement | null);
@@ -309,16 +378,6 @@ export function VerticalProductGallery({
     requestAnimationFrame(() => lastFocusRef.current?.focus());
   }, []);
 
-  const openCompare = useCallback((trigger?: HTMLElement | null) => {
-    lastFocusRef.current = trigger ?? (document.activeElement as HTMLElement | null);
-    setCompareOpen(true);
-  }, []);
-
-  const closeCompare = useCallback(() => {
-    setCompareOpen(false);
-    requestAnimationFrame(() => lastFocusRef.current?.focus());
-  }, []);
-
   useEffect(() => {
     const raf = requestAnimationFrame(syncActiveFromScroll);
     return () => cancelAnimationFrame(raf);
@@ -329,111 +388,19 @@ export function VerticalProductGallery({
   return (
     <>
       {/* ===================================================================
-       * TOP CONTROL BAR: Domain Filter Pills + System Comparison Trigger
-       * =================================================================== */}
-      <div className="container-x flex flex-wrap items-center justify-between gap-3 pb-6 pt-1 md:pb-8">
-        <div
-          role="tablist"
-          aria-label="Filter product systems"
-          className="flex flex-wrap items-center gap-1.5 md:gap-2"
-        >
-          {filterMeta.options.map((opt) => {
-            const selected = activeFilter === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => handleFilterChange(opt.id)}
-                className={cn(
-                  "inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.04em] whitespace-nowrap transition-[background-color,border-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-focus md:min-h-[44px] md:gap-2 md:px-4 md:text-[11px]",
-                  selected
-                    ? "border-ink bg-ink text-white"
-                    : "border-black/10 bg-surface text-soft [@media(hover:hover)]:hover:border-ink/30 [@media(hover:hover)]:hover:text-ink",
-                )}
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "size-1.5 shrink-0 rounded-full transition-colors duration-[160ms]",
-                    selected ? "bg-accent" : "bg-black/25",
-                  )}
-                />
-                <span>{opt.label}</span>
-                <span className={cn("tabular-nums", selected ? "text-white/75" : "text-soft")}>
-                  ({opt.count})
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={(e) => openCompare(e.currentTarget)}
-          className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-surface px-3.5 font-mono text-[10px] uppercase tracking-[0.04em] text-ink transition-[background-color,border-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 [@media(hover:hover)]:hover:border-ink [@media(hover:hover)]:hover:bg-ink [@media(hover:hover)]:hover:text-white focus-visible:ring-2 focus-visible:ring-focus md:min-h-[44px] md:px-4 md:text-[11px]"
-        >
-          Compare Systems
-          <span className="font-mono text-[10px] text-inherit/75 tabular-nums">
-            [{items.length}]
-          </span>
-        </button>
-      </div>
-
-      {/* ===================================================================
-       * MOBILE STICKY QUICK-JUMPER BAR (< 810px)
-       * =================================================================== */}
-      <div className="sticky top-[82px] z-20 mb-5 bg-paper/65 px-5 py-2.5 backdrop-blur-xl md:hidden">
-        <div
-          role="tablist"
-          aria-label="Choose product system"
-          className="flex flex-wrap gap-2"
-        >
-          {visibleItems.map((item, idx) => {
-            const isCurrent = idx === safeActiveIndex;
-            return (
-              <button
-                key={item.slug ?? item.index}
-                type="button"
-                role="tab"
-                aria-selected={isCurrent}
-                onClick={() => selectItemIndex(idx, true)}
-                className={cn(
-                  "inline-flex min-h-[44px] items-center gap-2 rounded-full border px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.04em] transition-[border-color,background-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-focus",
-                  isCurrent
-                    ? "border-ink bg-ink text-white"
-                    : "border-black/15 bg-surface text-soft",
-                )}
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "size-1.5 rounded-full",
-                    isCurrent ? "bg-accent" : "bg-black/25",
-                  )}
-                />
-                {item.index}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ===================================================================
-       * UNIFIED SHOWCASE: Sticky Desktop Product Index + Scrollable 3D Cards
+       * UNIFIED SHOWCASE: Sticky Desktop Product Index + Filter Rail + 3D Cards
        * =================================================================== */}
       <div
         role="region"
         aria-label="Products showcase"
-        className="container-x grid gap-8 md:grid-cols-[minmax(250px,360px)_minmax(0,1fr)] md:gap-12 xl:gap-16"
+        className="container-x grid gap-8 md:grid-cols-[minmax(250px,360px)_minmax(0,1fr)] md:gap-12 xl:grid-cols-[minmax(300px,1fr)_700px] xl:gap-16"
       >
         <nav
           aria-label="Product index"
           data-vg-control="nav"
-          className="hidden md:sticky md:top-28 md:flex md:flex-col md:items-start md:self-start md:py-4"
+          className="hidden md:sticky md:top-0 md:flex md:min-h-svh md:flex-col md:items-center md:justify-center md:self-start md:py-12"
         >
-          <ul className="flex w-full flex-col gap-1.5">
+          <ul className="flex w-fit max-w-full flex-col gap-2.5">
             {visibleItems.map((item, idx) => {
               const isCurrent = idx === safeActiveIndex;
               const detail = item.slug ? details?.[item.slug] : undefined;
@@ -446,30 +413,30 @@ export function VerticalProductGallery({
                     onClick={() => selectItemIndex(idx, true)}
                     aria-current={isCurrent ? "true" : undefined}
                     className={cn(
-                      "group/row flex w-full cursor-pointer items-center gap-2.5 py-1.5 text-left outline-none transition-[color,opacity,transform] duration-[200ms] ease-[var(--ease-out)] focus-visible:ring-2 focus-visible:ring-focus",
+                      "group/row flex w-full cursor-pointer items-center gap-3 py-1.5 text-left outline-none transition-[color,opacity,transform] duration-[200ms] ease-[var(--ease-out)] focus-visible:ring-2 focus-visible:ring-accent",
                       isCurrent
-                        ? "min-h-[44px] text-ink"
-                        : "min-h-[36px] text-soft [@media(hover:hover)]:hover:translate-x-1 [@media(hover:hover)]:hover:text-ink",
+                        ? "min-h-[48px] text-white"
+                        : "min-h-[40px] text-white/50 [@media(hover:hover)]:hover:translate-x-1 [@media(hover:hover)]:hover:text-white/90",
                     )}
                   >
                     <span
                       aria-hidden
                       className={cn(
-                        "inline-block size-1.5 shrink-0 rounded-full transition-[background-color,transform] duration-[200ms]",
+                        "inline-block size-2 shrink-0 rounded-full transition-[background-color,transform] duration-[200ms]",
                         isCurrent
-                          ? "scale-100 bg-accent ring-1 ring-ink/30"
-                          : "scale-75 bg-ink/20",
+                          ? "scale-100 bg-accent"
+                          : "scale-75 bg-white/25",
                       )}
                     />
-                    <span className="w-6 shrink-0 font-mono text-[11px] uppercase tracking-[0.04em] text-soft tabular-nums">
+                    <span className="w-7 shrink-0 font-mono text-[13px] uppercase tracking-[0.04em] text-white/50 tabular-nums">
                       {item.index}
                     </span>
                     <span
                       className={cn(
-                        "truncate font-sans tracking-[-0.03em] transition-[font-size,font-weight] duration-[200ms]",
+                        "truncate font-sans transition-[font-size,font-weight] duration-[200ms]",
                         isCurrent
-                          ? "text-[clamp(1.15rem,1.75vw,1.55rem)] font-medium text-ink"
-                          : "text-[clamp(0.95rem,1.35vw,1.15rem)] font-normal text-soft",
+                          ? "text-[clamp(1.65rem,2.5vw,2.35rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-white"
+                          : "text-[clamp(1.2rem,1.8vw,1.6rem)] font-normal leading-[1.2] tracking-[-0.025em] text-white/50",
                       )}
                     >
                       {item.title}
@@ -483,8 +450,8 @@ export function VerticalProductGallery({
                       isCurrent ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
                     )}
                   >
-                    <div className="overflow-hidden pl-10">
-                      <p className="max-w-[34ch] pb-2 text-[12.5px] leading-[1.45] text-soft">
+                    <div className="overflow-hidden pl-12">
+                      <p className="max-w-[38ch] pb-2 pt-1 text-[15px] leading-[1.5] text-white/75">
                         {briefText}
                       </p>
                     </div>
@@ -494,19 +461,19 @@ export function VerticalProductGallery({
             })}
           </ul>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2 pt-1">
+          <div className="mt-7 flex w-fit flex-wrap items-center justify-center gap-2.5 pt-1">
             <Link
               href={`/capabilities/${activeItem.slug}`}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 font-mono text-[11px] uppercase tracking-[0.05em] text-white transition-[background-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 [@media(hover:hover)]:hover:bg-accent [@media(hover:hover)]:hover:text-ink focus-visible:ring-2 focus-visible:ring-focus"
+              className="group inline-flex h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-semibold tracking-[-0.01em] text-ink transition-[background-color,color,transform] duration-[150ms] ease-out active:scale-[0.97] motion-reduce:active:scale-100 [@media(hover:hover)]:hover:bg-[#d6ff33] focus-visible:ring-2 focus-visible:ring-accent"
             >
-              Open Specs
-              <ArrowUpRight className="size-3.5" aria-hidden />
+              <span>Open Specs</span>
+              <ArrowUpRight className="size-3.5 transition-transform duration-[150ms] [@media(hover:hover)]:group-hover:translate-x-[1.5px] [@media(hover:hover)]:group-hover:-translate-y-[1.5px]" aria-hidden />
             </Link>
             <button
               type="button"
               aria-label="Quick view active product specifications"
               onClick={(e) => openQuickViewForIndex(safeActiveIndex, e.currentTarget)}
-              className="inline-flex h-10 cursor-pointer items-center rounded-full border border-black/15 bg-surface px-4 font-mono text-[11px] uppercase tracking-[0.05em] text-ink transition-[border-color,background-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 [@media(hover:hover)]:hover:border-ink [@media(hover:hover)]:hover:bg-ink [@media(hover:hover)]:hover:text-white focus-visible:ring-2 focus-visible:ring-focus"
+              className="inline-flex h-10 cursor-pointer items-center rounded-full border border-white/20 bg-white/[0.06] px-4 text-[13px] font-medium tracking-[-0.01em] text-white transition-[border-color,background-color,color,transform] duration-[150ms] ease-out active:scale-[0.97] motion-reduce:active:scale-100 [@media(hover:hover)]:hover:border-white/45 [@media(hover:hover)]:hover:bg-white/[0.12] focus-visible:ring-2 focus-visible:ring-accent"
             >
               Quick View
             </button>
@@ -516,7 +483,7 @@ export function VerticalProductGallery({
                   type="button"
                   aria-label="Previous product"
                   onClick={() => moveBySteps(-1)}
-                  className="grid size-10 cursor-pointer place-items-center rounded-full border border-black/15 bg-surface text-ink transition-[border-color,background-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.95] motion-reduce:active:scale-100 [@media(hover:hover)]:hover:border-ink [@media(hover:hover)]:hover:bg-ink [@media(hover:hover)]:hover:text-white focus-visible:ring-2 focus-visible:ring-focus"
+                  className="grid size-10 cursor-pointer place-items-center rounded-full border border-white/18 bg-white/[0.06] text-white transition-[border-color,background-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.95] motion-reduce:active:scale-100 [@media(hover:hover)]:hover:border-white [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <ArrowLeft className="size-4" aria-hidden />
                 </button>
@@ -524,7 +491,7 @@ export function VerticalProductGallery({
                   type="button"
                   aria-label="Next product"
                   onClick={() => moveBySteps(1)}
-                  className="grid size-10 cursor-pointer place-items-center rounded-full border border-black/15 bg-surface text-ink transition-[border-color,background-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.95] motion-reduce:active:scale-100 [@media(hover:hover)]:hover:border-ink [@media(hover:hover)]:hover:bg-ink [@media(hover:hover)]:hover:text-white focus-visible:ring-2 focus-visible:ring-focus"
+                  className="grid size-10 cursor-pointer place-items-center rounded-full border border-white/18 bg-white/[0.06] text-white transition-[border-color,background-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.95] motion-reduce:active:scale-100 [@media(hover:hover)]:hover:border-white [@media(hover:hover)]:hover:bg-white [@media(hover:hover)]:hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <ArrowRight className="size-4" aria-hidden />
                 </button>
@@ -533,11 +500,96 @@ export function VerticalProductGallery({
           </div>
         </nav>
 
-        {/* Scrollable vertical column of all product 3D cards */}
+        {/* Right column: Filter Rail directly above products + Mobile Quick-Jumper + 3D Cards */}
         <div
           ref={listRef}
-          className="flex min-w-0 max-w-[780px] flex-col gap-6 pb-4 md:gap-8 md:justify-self-end md:w-full"
+          className="flex min-w-0 max-w-[700px] flex-col gap-5 pb-4 md:w-full md:gap-6 md:justify-self-end"
         >
+          {/* Segmented filter rail aligned directly above the product cards */}
+          <div className="flex w-full justify-start md:justify-center">
+            <div
+              role="tablist"
+              aria-label="Filter product systems"
+              className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-white/[0.12] bg-white/[0.06] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {filterMeta.options.map((opt) => {
+                const selected = activeFilter === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => handleFilterChange(opt.id)}
+                    className={cn(
+                      "relative inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-medium leading-none tracking-[-0.01em] whitespace-nowrap outline-none transition-[color,transform] duration-[150ms] ease-out active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-accent md:min-h-[40px] md:px-3.5",
+                      selected
+                        ? "text-ink"
+                        : "text-white/70 [@media(hover:hover)]:hover:text-white",
+                    )}
+                  >
+                    {selected && (
+                      <motion.span
+                        layoutId={reducedMotion ? undefined : "product-filter-pill"}
+                        transition={FILTER_PILL_SPRING}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-white shadow-[0_2px_10px_-2px_rgba(0,0,0,0.45)]"
+                      />
+                    )}
+                    <span className="relative z-10">{opt.label}</span>
+                    <span
+                      className={cn(
+                        "relative z-10 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-none tabular-nums transition-colors duration-[150ms]",
+                        selected
+                          ? "bg-accent text-ink"
+                          : "bg-white/[0.1] text-white/80",
+                      )}
+                    >
+                      {opt.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Mobile sticky quick-jumper bar (< 810px) */}
+          <div className="sticky top-[82px] z-20 -mx-5 bg-[#0a0a0b]/82 px-5 py-2.5 backdrop-blur-xl md:hidden">
+            <div
+              role="tablist"
+              aria-label="Choose product system"
+              className="flex flex-wrap gap-2"
+            >
+              {visibleItems.map((item, idx) => {
+                const isCurrent = idx === safeActiveIndex;
+                return (
+                  <button
+                    key={item.slug ?? item.index}
+                    type="button"
+                    role="tab"
+                    aria-selected={isCurrent}
+                    onClick={() => selectItemIndex(idx, true)}
+                    className={cn(
+                      "inline-flex min-h-[44px] items-center gap-2 rounded-full border px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.04em] transition-[border-color,background-color,color,transform] duration-[160ms] ease-[var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-accent",
+                      isCurrent
+                        ? "border-white bg-white text-ink"
+                        : "border-white/15 bg-white/[0.06] text-white/75",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "size-1.5 rounded-full",
+                        isCurrent ? "bg-accent ring-1 ring-ink/25" : "bg-white/35",
+                      )}
+                    />
+                    {item.index}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {visibleItems.map((item, idx) => {
             const globalIdx = globalIndexBySlug.get(item.slug ?? item.index) ?? idx;
             const detail = item.slug ? details?.[item.slug] : undefined;
@@ -556,25 +608,16 @@ export function VerticalProductGallery({
         </div>
       </div>
 
-      {/* Split Bento Quick-View Spec Sheet Modal — untouched when a product is clicked */}
+      {/* Split Bento Quick-View Spec Sheet Modal — matches clicked card's gradient */}
       <SpecQuickViewDialog
         open={lightboxOpen}
         items={visibleItems}
         activeIndex={safeActiveIndex}
+        themeIndex={globalIndexBySlug.get(activeItem.slug ?? activeItem.index) ?? safeActiveIndex}
         details={details}
         reducedMotion={reducedMotion}
         onClose={closeLightbox}
         onStep={moveBySteps}
-      />
-
-      {/* Side-by-Side System Comparison Matrix Modal */}
-      <SystemCompareDialog
-        open={compareOpen}
-        items={items}
-        details={details}
-        reducedMotion={reducedMotion}
-        onClose={closeCompare}
-        onInspectItem={handleCompareFocus}
       />
     </>
   );

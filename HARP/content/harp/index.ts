@@ -121,7 +121,7 @@ export const harp: SiteContent = {
     header: {
       eyebrow: "Rooted in India.",
       title: "About HARP ROBOTICS",
-      body: "Robots that fly, drive and float.",
+      body: "Built in India — robots that fly, drive and float.",
       heroSrc: "/assets/harp/about/About-main_Yuva-Pitch-Tank-award.jpg",
       heroAlt: "HARP Robotics team receiving First Prize at Yuva Pitch Tank, UPITS 2026",
       story: {

@@ -3,7 +3,7 @@ import type { Capability, SiteContent } from "@/content/types";
 
 /**
  * Editorial Vertical Product Gallery section for /capabilities.
- * Borderless layout blending seamlessly between page sections on light paper.
+ * Transparent background so the obsidian stage and ambient light pools flow seamlessly behind all cards.
  */
 export function HexProductShowcase({
   items,
@@ -15,7 +15,7 @@ export function HexProductShowcase({
   return (
     <section
       aria-label="Products"
-      className="relative bg-paper pb-6 text-ink md:pb-10"
+      className="relative bg-transparent pb-6 text-white md:pb-10"
     >
       <VerticalProductGallery items={items} details={details} />
     </section>

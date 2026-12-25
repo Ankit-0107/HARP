@@ -6,7 +6,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Link as L } from "@/content/types";
 import { cn } from "@/lib/cn";
-import { HarpLogo } from "@/components/ui/HarpLogo";
 import {
   DynamicIslandNav,
   HomeIcon,
@@ -46,7 +45,7 @@ function MobileNavIcon({ href, label, isActive }: { href: string; label: string;
  * menu with a Framer-faithful dark island that shows the current-page icon + label
  * and expands a vertical panel with all routes on hamburger tap.
  */
-export function SiteNav({ wordmark, links, socials }: Props) {
+export function SiteNav({ links, socials }: Props) {
   const pathname = usePathname();
 
   /* -----------------------------------------------------------------------
@@ -127,21 +126,6 @@ export function SiteNav({ wordmark, links, socials }: Props) {
        *  DESKTOP — unchanged
        * ================================================================ */}
       <DynamicIslandNav links={links} scrolled={scrolled} className="hidden md:flex" />
-
-      <Link
-        href="/"
-        aria-hidden={scrolled || undefined}
-        tabIndex={scrolled ? -1 : undefined}
-        className={cn(
-          "fixed left-6 top-5 z-50 hidden mix-blend-difference transition-opacity duration-[220ms] ease-out motion-reduce:duration-150 md:top-[26px] md:block",
-          scrolled
-            ? "pointer-events-none opacity-0"
-            : "pointer-events-auto opacity-100 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-70"
-        )}
-        aria-label={`${wordmark} — home`}
-      >
-        <HarpLogo variant="white" alt="" priority className="h-9 w-auto md:h-24" />
-      </Link>
 
       <p
         aria-hidden

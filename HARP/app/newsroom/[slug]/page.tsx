@@ -97,8 +97,7 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
           {/* Post-body inline registration banner */}
           <div className="mt-10 flex flex-col justify-between gap-6 rounded-sm bg-black p-6 text-white sm:flex-row sm:items-center md:p-8">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">Workshop Action</p>
-              <p className="mt-1.5 text-[18px] font-light tracking-[-0.02em]">
+              <p className="text-[18px] font-light tracking-[-0.02em]">
                 {isCompleted ? `Request "${e.title}" for your group` : `Join "${e.title}"`}
               </p>
             </div>
@@ -117,7 +116,6 @@ export default async function ArticlePage({ params }: { params: Promise<Params> 
         <ul className="grid gap-x-5 gap-y-10 md:grid-cols-3">{related.map((r) => <li key={r.slug} className="h-full"><NewsCard entry={r} /></li>)}</ul>
       </section>
       <PreFooterCta
-        eyebrow="Workshops & Training"
         heading="Want curriculum details or upcoming dates?"
         button="Register or Enquire"
         href={registerHref}

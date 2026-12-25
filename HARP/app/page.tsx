@@ -41,7 +41,6 @@ export default function HomePage() {
       <ClientsTicker label={h.clients.label} names={h.clients.names} />
       */}
       <PreFooterCta
-        eyebrow="Work With HARP"
         heading={c.nav.cta.heading}
         button={c.nav.cta.button}
         href="/contact?topic=general"

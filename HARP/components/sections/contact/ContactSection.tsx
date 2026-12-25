@@ -87,7 +87,6 @@ export function ContactSection({
         )}
         aria-labelledby={id}
       >
-        <p className="eyebrow mb-4">{k.eyebrow}</p>
         <div className="grid gap-8 md:grid-cols-2">
           {isPageHero ? (
             <h1 id={id} className="h-display text-[clamp(3rem,8vw,8rem)] font-light">

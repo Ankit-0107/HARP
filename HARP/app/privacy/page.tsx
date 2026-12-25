@@ -13,7 +13,6 @@ export default function PrivacyPage() {
     <section className="container-x pb-20 pt-28 md:pb-32">
       <div className="grid gap-10 md:grid-cols-[minmax(240px,1fr)_2fr] md:gap-20">
         <header className="md:sticky md:top-24 md:self-start">
-          <p className="eyebrow mb-4">Legal</p>
           <h1 className="h-section text-[clamp(2.5rem,4.6vw,4.5rem)]"><SplitText text={p.title} by="words" trigger="mount" delay={0.2} /></h1>
           <p className="mt-6 font-mono text-[11px] uppercase text-mute">Last updated: {p.updated ? formatDate(p.updated) : "[TBD]"}</p>
         </header>

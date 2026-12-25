@@ -37,11 +37,6 @@ export function Hero({ c }: { c: SiteContent["home"]["hero"] }) {
       {/* Primary Hero Content */}
       <div className="container-x my-auto flex flex-col justify-end py-10 md:py-14">
         <div className="max-w-[46rem]">
-          {c.kicker && (
-            <Reveal delay={0.2} className="mb-4">
-              <p className="eyebrow text-white/85">{c.kicker}</p>
-            </Reveal>
-          )}
           <h1
             id="hero-title"
             className="text-balance text-[clamp(2.75rem,6.2vw,5.5rem)] font-medium leading-[0.94] tracking-[-0.055em] text-white"
